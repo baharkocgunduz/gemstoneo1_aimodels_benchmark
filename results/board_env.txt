@@ -1,0 +1,75 @@
+# scripts/board/check_env.sh çıktısı — 2026-12-09
+# Komut: bash check_env.sh 2>&1 | tee board_env.txt
+
+===== Sistem =====
+Linux gemstone 6.12.24-ti #1 SMP PREEMPT_RT Sun Nov  1 15:07:41 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+VERSION_ID="22.04"
+Bellek:
+               total        used        free      shared  buff/cache   available
+Mem:           2.5Gi       104Mi       2.2Gi       0.0Ki       144Mi       2.3Gi
+Swap:             0B          0B          0B
+Disk:
+/dev/mmcblk0p2   29G  3.8G   25G  14% /
+
+===== Gemstone Edge AI paketleri =====
+ii  arm-tidl-j722s                                         11.0.0-1                                arm64        TI TIDL runtime libraries for J722S — shared libraries and headers.
+ii  edgeai-apps-utils                                      11.0.0                                  arm64        T3 Gemstone Project - Edge AI Utilities and Modules (edgeai-apps-utils)
+ii  edgeai-dl-inferer                                      11.0.0-2~ubuntu22.04                    arm64        T3 Gemstone Project - Edge AI Utilities and Modules (edgeai-dl-inferer)
+ii  edgeai-gst-plugins                                     11.0.0                                  arm64        T3 Gemstone Project - Edge AI Utilities and Modules (edgeai-gst-plugins)
+ii  edgeai-tiovx-kernels                                   11.0.0                                  arm64        T3 Gemstone Project - Edge AI Utilities and Modules (edgeai-tiovx-kernels)
+ii  edgeai-tiovx-modules                                   11.0.0                                  arm64        T3 Gemstone Project - Edge AI Utilities and Modules (edgeai-tiovx-modules)
+ii  gem-t3-gem-o1-bsp                                      1.0.3-1                                 arm64        BSP files for T3-GEM-O1 (AM67A)
+ii  t3-edgeai-firmware                                     11.0.1                                  arm64        Edge AI remote core firmware for J722S based T3 Gemstone boards
+ii  t3-gem-o1-edgeai                                       11.0-3~ubuntu22.04                      arm64        T3 EdgeAI development package with necessary libraries, header files and tools
+ii  t3-gstreamer                                           1.22.12                                 arm64        GStreamer multimedia framework for ARM64 architecture.
+ii  t3-libtensorflow-lite-dev                              2.12-1                                  arm64        TensorFlow Lite static development libraries
+ii  t3-onnxruntime                                         1.15.0-1                                arm64        ONNX Runtime development headers and shared library for ARM64 architecture.
+ii  t3-v4l2-utils                                          1.28                                    arm64        V4L2 utilities for ARM64 architecture.
+ii  u-boot-t3-gem-o1-env                                   1:2025.04+git97965+415b470467-r0        arm64        T3 Gemstone O1 U-Boot
+
+===== Edge AI ortam dosyası =====
+/opt/t3-edgeai-env mevcut:
+#!/bin/bash
+export CPLUS_INCLUDE_PATH=/usr/local/include/gstreamer-1.0:${CPLUS_INCLUDE_PATH:-}
+export LIBRARY_PATH=/usr/local/lib/python3.10/dist-packages/dlr:${LIBRARY_PATH:-}
+export LD_LIBRARY_PATH=/usr/local/lib/python3.10/dist-packages/dlr:${LD_LIBRARY_PATH:-}
+export GST_PLUGIN_PATH=/usr/local/lib/aarch64-linux-gnu/gstreamer-1.0
+export EDGEAI_GST_APPS_PATH=/opt/edgeai-gst-apps
+export OOB_DEMO_ASSETS_PATH=/opt/oob-demo-assets
+export MODEL_ZOO_PATH=/opt/model_zoo
+export EDGEAI_DATA_PATH=/opt/edgeai-test-data
+export EDGEAI_SDK_VERSION=11_00_00
+export EDGEAI_VERSION=11.0
+export SOC=j722s
+export DEVICE_NAME=AM67A
+(PS1 ve echo satırları kısaltıldı)
+
+===== Device tree overlay (uEnv.txt) =====
+overlays=k3-am67a-t3-gem-o1-i2c1-400000.dtbo k3-am67a-t3-gem-o1-pwm-ecap0-gpio12.dtbo k3-am67a-t3-gem-o1-pwm-epwm1-gpio13.dtbo k3-am67a-t3-gem-o1-spidev0-2cs.dtbo k3-am67a-t3-gem-o1-edgeai-apps.dtbo k3-am67a-t3-gem-o1-csi0-imx477.dtbo k3-am67a-t3-gem-o1-edgeai-apps.dtbo
+edgeai-apps overlay ETKİN
+
+===== TIDL / TIOVX kütüphaneleri =====
+libtidl_onnxrt_EP.so: /usr/lib/libtidl_onnxrt_EP.so
+libtidl_tfl_delegate.so: /usr/lib/libtidl_tfl_delegate.so
+libvx_tidl_rt.so: /usr/lib/libvx_tidl_rt.so
+libtivision_apps.so: /usr/lib/libtivision_apps.so
+
+===== Hızlandırıcı çekirdekleri (remoteproc) =====
+remoteproc0: 7e000000.dsp - running - fw: j722s-c71_0-fw
+remoteproc1: 7e200000.dsp - running - fw: j722s-c71_1-fw
+remoteproc2: 79000000.r5f - offline - fw: j722s-mcu-r5f0_0-fw
+remoteproc3: 78400000.r5f - running - fw: j722s-main-r5f0_0-fw
+
+===== Python ve çalışma ortamları =====
+Python 3.10.12
+onnxruntime: 1.15.0
+  providers: ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+numpy: 1.26.4
+cv2: 4.5.4
+tflite_runtime: 2.12.0
+pycocotools: YOK (ModuleNotFoundError)
+
+===== TIDL sürüm ipuçları =====
+
+Bitti.

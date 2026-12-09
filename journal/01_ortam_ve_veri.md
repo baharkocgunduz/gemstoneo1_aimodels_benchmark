@@ -1,7 +1,7 @@
 # 01 · Ortam ve veri seti hazırlığı
 
 **Tarih:** 2026-12-09
-**Durum:** devam ediyor
+**Durum:** kart hazır ✅ · veri alt kümeleri PC'de oluşturulacak
 
 Bu adımın amacı üç şey:
 
@@ -61,7 +61,27 @@ bash check_env.sh 2>&1 | tee board_env.txt
 
 > Neden sürüm önemli? PC'de modeli derleyen araçların sürümü, kartta modeli çalıştıran kütüphanenin sürümüyle **birebir aynı** olmalı. Farklı olursa kart derlenmiş modeli açarken "network version mismatch" hatası veriyor. TI forumlarında bu hata AM67A için sık görülüyor.
 
-_Çıktı: (kartta çalıştırılınca buraya eklenecek)_
+### Sonuç (2026-12-09)
+
+`t3-gem-o1-edgeai` paketi kuruldu, overlay eklendi, kart yeniden başlatıldı. `check_env.sh` çıktısının özeti:
+
+| Ne | Değer | Anlamı |
+|---|---|---|
+| İşletim sistemi | Ubuntu 22.04.5, kernel 6.12.24-ti (PREEMPT_RT) | Gemstone'un minimal imajı |
+| Edge AI SDK | `EDGEAI_SDK_VERSION=11_00_00`, `SOC=j722s`, `DEVICE_NAME=AM67A` | Derleme aracını **SDK 11.00** ile eşleştirmemiz gerekiyor |
+| TIDL runtime paketi | `arm-tidl-j722s 11.0.0` | Kartta modeli çalıştıran kütüphane |
+| Hızlandırıcı çekirdekleri | `c71_0` ve `c71_1` **running** | İki yapay zeka hızlandırıcısı da açık ve çalışıyor |
+| ONNX Runtime | 1.15.0, `TIDLExecutionProvider` mevcut | Modelleri hızlandırıcıda çalıştırabiliyoruz |
+| TFLite runtime | 2.12.0 | Yedek olarak var |
+| Python | 3.10.12, numpy 1.26.4, OpenCV 4.5.4 | Benchmark scripti için yeterli |
+| pycocotools | **yok** | mAP hesabı için kurulacak (aşağıya bakın) |
+| Görünen RAM | 2.5 GB (kartta 4 GB var) | Kalan kısım hızlandırıcılar ve yardımcı çekirdekler için ayrılmış. Bellek ölçümlerinde bunu dikkate alacağız |
+| Swap | 0 | Bellek dolarsa program kapanır. Büyük modellerde dikkatli olmak gerekiyor |
+
+Tam çıktı: [`results/board_env.txt`](../results/board_env.txt)
+
+**Küçük not:** `uEnv.txt` dosyasında `k3-am67a-t3-gem-o1-edgeai-apps.dtbo` iki kez yazılmış. Zararı yok, ama ileride karışıklık çıkmasın diye bir tanesi silinebilir.
+
 
 ---
 
@@ -69,12 +89,17 @@ _Çıktı: (kartta çalıştırılınca buraya eklenecek)_
 
 Gemstone, TI araçlarını kendi kartına uyarlayıp [edgeai-tensorlab](https://github.com/t3gemstone/edgeai-tensorlab) adıyla paketlemiş. Bu paket Docker içinde (bilgisayarı kirletmeyen, kendi içinde kapalı bir çalışma ortamı) Ubuntu 22.04 kuruyor. Gemstone dokümanındaki örneklerde `target_device: 'AM67A'` ve `tensor_bits: 8` ayarları kullanılıyor, bu da bizim INT8 hedefimize uyuyor.
 
-Karar (1.2'deki sürüm çıktısı görülünce kesinleşecek):
+### Karar: TI `edgeai-tidl-tools`, tag `11_00_06_00`
 
-- **Tercih:** Gemstone'un `edgeai-tensorlab` paketi. Kartın paketiyle aynı sürüme ayarlı olması beklenir.
-- **Yedek plan:** TI'ın resmi `edgeai-tidl-tools` aracını, karttaki TIDL sürümüne denk gelen tag ile kurmak.
+Kart **SDK 11.00** kullanıyor. TI'ın uyumluluk tablosuna göre SDK 11.00 için varsayılan tag `11_00_06_00`. `11_00_08_00` aynı SDK'nın yama sürümü ve o da uyumlu ([TI forum: AM67A network version mismatch](https://e2e.ti.com/support/processors-group/processors/f/processors-forum/1587819/am67a-network-version-mismatch)). Aynı forumdaki AM67A kullanıcısı r11.1 araçlarıyla derlediğinde "network version mismatch" hatası almış. `11_00_06_00` tag'ine geçince modeli kartta çalıştırabilmiş.
 
-_Durum: kurulmadı. Kart sürümü öğrenilince kurulacak._
+Neden Gemstone'un `edgeai-tensorlab` paketini değil de bunu seçtik:
+- `edgeai-tensorlab` daha çok TI'ın kendi model koleksiyonundaki "lite" modelleri yeniden eğitip derlemek için tasarlanmış. Biz hazır ağırlıkları olduğu gibi kullanıyoruz.
+- `edgeai-tidl-tools` ise herhangi bir ONNX modelini doğrudan derliyor. Ayrıca sürümü tag ile tam olarak sabitlenebiliyor.
+
+Kartta derlenmiş model açılırken sürüm hatası alırsak `11_00_08_00` tag'ini deneyeceğiz.
+
+_Durum: PC'ye kurulum 2. adımda yapılacak._
 
 ---
 
@@ -106,3 +131,15 @@ _Gerçek çıktı: (PC'de çalıştırılınca liste dosyaları ve parmak izi bu
 
 | Sorun | Neden | Çözüm |
 |---|---|---|
+| `uEnv.txt` dosyasına nano ile yazılamadı | Dosya sistem dosyası, sadece yönetici değiştirebiliyor | `sudo nano /boot/uEnv.txt` ile açıldı |
+
+---
+
+## 1.5 mAP hesabı için pycocotools
+
+Kartta `pycocotools` kurulu değil. İki seçenek var:
+
+- Kartta `pip3 install pycocotools` komutuyla kurmak.
+- Kart sadece tespit sonuçlarını bir JSON dosyasına yazar, mAP de PC'de hesaplanır.
+
+İkinci yolu tercih ediyoruz. Böylece kartı mümkün olduğunca sade tutuyoruz ve tüm modellerin mAP'i aynı PC ortamında hesaplanıyor. Kartta kurulum çalışırsa birinci yol da kullanılabilir.

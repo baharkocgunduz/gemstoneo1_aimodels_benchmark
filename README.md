@@ -20,7 +20,7 @@ _Benchmark tamamlanınca tablo ve grafikler buraya eklenecek._
 | # | Adım | Durum |
 |---|---|---|
 | 00 | [Plan](journal/00_plan.md) | ✅ |
-| 01 | [Ortam ve veri seti](journal/01_ortam_ve_veri.md) | 🔄 |
+| 01 | [Ortam ve veri seti](journal/01_ortam_ve_veri.md) | 🔄 kart hazır, veri listeleri bekliyor |
 | 02 | Export ve TIDL INT8 derleme | ⏳ |
 | 03 | Kartta benchmark | ⏳ |
 | 04 | Sonuçlar ve karşılaştırma | ⏳ |
