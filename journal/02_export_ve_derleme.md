@@ -1,7 +1,7 @@
 # 02 · Modelleri ONNX'e çevirme ve TIDL INT8 derleme
 
 **Tarih:** 2026-12-09
-**Durum:** devam ediyor (export scriptleri ve kurulum adımları hazır, PC'de kurulum bekleniyor)
+**Durum:** duraklatıldı (2026-12-09 16:06). PC kurulumu internet sorunu nedeniyle yarıda kaldı, stabil bağlantıyla devam edilecek
 
 Bu adımda hazır modelleri kartın anlayacağı biçime getiriyoruz. Süreç iki aşamalı:
 
@@ -111,6 +111,44 @@ source ./scripts/run_python_examples.sh
 
 Bu komutlar TI'ın örnek modellerini derleyip PC'de çalıştırıyor. Hatasız biterse araç çalışıyor demektir. Sonuçlar `model-artifacts/` ve `output_images/` klasörlerine düşüyor.
 
+### Kurulum günlüğü (2026-12-09) ve TI'ın standart kurulumundan farklar
+
+Kurulum Bahar'ın bilgisayarında (Ubuntu 24.04, 12 çekirdek, 15 GB RAM, Docker 29.9.3) yapıldı.
+
+- `~/edgeai-tidl-tools` klasörü zaten vardı ve tam olarak `11_00_06_00` tag'indeydi, üzerinde değişiklik yoktu. O kullanıldı. **TI'ın dosyalarında hiçbir değişiklik yapılmadı.**
+- Kullanıcı `docker` grubunda olduğu için Docker komutları `sudo` olmadan çalıştırıldı. `setup_docker.sh` atlandı, çünkü bu script sadece Docker'ı kuruyor.
+- `REPO_LOCATION` ve `PROXY` boş bırakıldı (TI şirket içi ayarları).
+- **İnternet sorunu:** İlk iki imaj oluşturma denemesi, `torch` paketi (555 MB) inerken zaman aşımıyla yarıda kaldı:
+  `ReadTimeoutError: HTTPSConnectionPool(host='files.pythonhosted.org', port=443): Read timed out.`
+  Bu bir ayar hatası değil, bağlantının yavaş olmasından kaynaklandı (~20–45 KB/s).
+- **Çözüm (TI Dockerfile'ının bir kopyası):** Dockerfile `~/tidl_setup_logs/Dockerfile.pip_retry` adıyla kopyalandı. Kopyaya, `COPY requirements_pc.txt` satırından önce tek bir satır eklendi:
+  ```
+  ENV PIP_DEFAULT_TIMEOUT=300 PIP_RETRIES=10 PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
+  ```
+  - İlk iki değer, pip'in yavaş bağlantıda pes etmeden önce daha uzun beklemesini ve daha çok denemesini sağlıyor.
+  - Üçüncü değer `torch`'un sadece CPU sürümünü indiriyor. Normal sürümle birlikte birkaç GB'lık NVIDIA (CUDA) ekran kartı paketleri geliyor. Biz TIDL'in CPU araçlarını kullandığımız için bunlara ihtiyacımız yok. Derleme sonuçlarını bu değişiklik etkilemiyor.
+- Bahar'ın isteğiyle 16:06'da tüm işlemler durduruldu. Daha stabil bir internetle devam edilecek. Hiçbir şey silinmedi. Docker'ın daha önce indirdiği kısımlar ve yarım kalan `val2017.zip` (22 MB / ~780 MB) duruyor. İkisi de kaldığı yerden devam edecek.
+
+**Devam komutları:**
+
+```bash
+# 1) İmaj (CPU torch ile)
+cd ~/edgeai-tidl-tools
+docker build --build-arg REPO_LOCATION= --build-arg PROXY=none \
+  -f ~/tidl_setup_logs/Dockerfile.pip_retry -t edgeai_tidl_tools_x86_ubuntu_22 . 2>&1 | tee ~/tidl_setup_logs/docker_build_try5.log
+grep -E 'torch-|nvidia-' ~/tidl_setup_logs/docker_build_try5.log   # "+cpu" görünmeli, nvidia- olmamalı
+
+# 2) TI kurulumu (container içinde)
+docker run --rm -w /home/root --shm-size=4096m \
+  --mount source=$HOME/edgeai-tidl-tools,target=/home/root,type=bind \
+  edgeai_tidl_tools_x86_ubuntu_22 bash -lc 'export SOC=am67a && source ./setup.sh'
+
+# 3) COCO (kaldığı yerden) ve alt kümeler
+cd ~/edgeai-tidl-tools/bench
+bash scripts/data/download_coco_val2017.sh datasets/coco
+python3 scripts/data/make_subsets.py --ann datasets/coco/annotations/instances_val2017.json --out data/splits
+```
+
 ### Veri seti (container içinde)
 
 ```bash
@@ -148,4 +186,7 @@ Derleme ayarları:
 
 | Sorun | Neden | Çözüm |
 |---|---|---|
-| | | |
+| Her terminal açılışında Label Studio başlıyordu | `~/.bashrc` dosyasının ilk 6 satırında eski bir otomatik başlatma komutu vardı | Satırlar silinmedi, başlarına `#` konarak etkisiz hale getirildi. Yedek: `~/.bashrc.yedek` |
+| Private repo PC'ye klonlanamadı | Terminalde GitHub giriş bilgisi yoktu | Bahar kendi terminalinde klonladı (kullanıcı adı + token) |
+| Docker imajı oluşturulurken `ReadTimeoutError` hatası | Yavaş internet, `torch` indirmesi zaman aşımına uğradı | pip için daha uzun bekleme süresi ve tekrar ayarı, CPU sürümü torch (yukarıya bakın) |
+| COCO çok yavaş iniyordu (~20–45 KB/s) | Yavaş bağlantı ve aynı anda süren Docker indirmesi | Duraklatıldı, Docker bitince `wget -c` ile kaldığı yerden devam edecek |
