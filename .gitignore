@@ -11,3 +11,5 @@ work_dirs/
 __pycache__/
 *.pyc
 .venv/
+models/
+third_party/
