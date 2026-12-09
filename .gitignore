@@ -1,0 +1,13 @@
+# Büyük dosyalar repoya girmez; scriptlerle yeniden üretilir
+datasets/
+*.zip
+*.pt
+*.pth
+*.onnx
+*.tflite
+model_artifacts/
+artifacts/
+work_dirs/
+__pycache__/
+*.pyc
+.venv/
