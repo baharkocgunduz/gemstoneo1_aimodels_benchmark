@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Modelleri TIDL ile INT8 olarak derler (PC'de, edgeai-tidl-tools Docker container'ı içinde).
+
+Ne yapar:
+  1. Modeli TIDL'in "derleme" moduyla açar.
+  2. 100 kalibrasyon görüntüsünü modelden geçirir. TIDL bu sırada her katmandaki
+     sayıların hangi aralıkta olduğunu öğrenir ve 8 bitlik tam sayılara çevirmeyi buna göre ayarlar.
+  3. Kartın hızlandırıcısına özel dosyaları models/artifacts/<model>/ altına yazar.
+     Bu klasör olduğu gibi karta kopyalanacak.
+
+Ön koşul (container içinde):
+  export SOC=am67a && source ./setup.sh     # TIDL_TOOLS_PATH değişkenini ayarlar
+
+Kullanım (/home/root/bench içinde):
+  python3 scripts/compile/compile_models.py                # tüm modeller
+  python3 scripts/compile/compile_models.py --models yolov8n
+"""
+import argparse
+import os
+import shutil
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.models import ARTIFACTS_DIR, MODELS  # noqa: E402
+from common.preprocess import PREPROCESS  # noqa: E402
+
+
+def tidl_options(artifacts: Path, n_calib: int, iters: int) -> dict:
+    tools = os.environ.get("TIDL_TOOLS_PATH")
+    if not tools:
+        sys.exit("TIDL_TOOLS_PATH yok. Önce container içinde: export SOC=am67a && source ./setup.sh")
+    return {
+        "tidl_tools_path": tools,
+        "artifacts_folder": str(artifacts),
+        "tensor_bits": 8,                       # INT8
+        "accuracy_level": 1,                    # kalibrasyonda ek ince ayar (TI varsayılanı)
+        "debug_level": 0,
+        "advanced_options:calibration_frames": n_calib,
+        "advanced_options:calibration_iterations": iters,
+    }
+
+
+def calib_images(list_file: Path, img_dir: Path, n: int):
+    names = [l.strip() for l in list_file.read_text().splitlines() if l.strip()][:n]
+    for name in names:
+        img = cv2.imread(str(img_dir / name))
+        if img is None:
+            raise FileNotFoundError(img_dir / name)
+        yield img
+
+
+def compile_onnx(cfg, opts, images):
+    import onnxruntime as ort
+    so = ort.SessionOptions()
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    sess = ort.InferenceSession(
+        cfg["file"], sess_options=so,
+        providers=["TIDLCompilationProvider", "CPUExecutionProvider"],
+        provider_options=[opts, {}],
+    )
+    inp = sess.get_inputs()[0].name
+    pre = PREPROCESS[cfg["preprocess"]]
+    for img in images:
+        x, _ = pre(img, cfg["input_size"])
+        sess.run(None, {inp: x})
+
+
+def compile_tflite(cfg, opts, images):
+    import tflite_runtime.interpreter as tflite
+    delegate = tflite.load_delegate(
+        os.path.join(opts["tidl_tools_path"], "tidl_model_import_tflite.so"), opts)
+    interp = tflite.Interpreter(model_path=cfg["file"], experimental_delegates=[delegate])
+    interp.allocate_tensors()
+    idx = interp.get_input_details()[0]["index"]
+    pre = PREPROCESS[cfg["preprocess"]]
+    for img in images:
+        x, _ = pre(img, cfg["input_size"])
+        interp.set_tensor(idx, x)
+        interp.invoke()
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--models", nargs="+", default=list(MODELS))
+    p.add_argument("--calib-list", default="data/splits/calib_100.txt")
+    p.add_argument("--img-dir", default="datasets/coco/val2017")
+    p.add_argument("--n-calib", type=int, default=100)
+    p.add_argument("--iters", type=int, default=5)
+    a = p.parse_args()
+
+    for name in a.models:
+        cfg = MODELS[name]
+        if not Path(cfg["file"]).exists():
+            print(f"[atla] {name}: {cfg['file']} yok, önce export edin")
+            continue
+        out = Path(ARTIFACTS_DIR) / name
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir(parents=True)
+        opts = tidl_options(out, a.n_calib, a.iters)
+        print(f"[derle] {name} -> {out}")
+        images = list(calib_images(Path(a.calib_list), Path(a.img_dir), a.n_calib))
+        (compile_onnx if cfg["runtime"] == "onnx" else compile_tflite)(cfg, opts, images)
+        print(f"[tamam] {name}: {sorted(f.name for f in out.iterdir())}")
+
+
+if __name__ == "__main__":
+    main()

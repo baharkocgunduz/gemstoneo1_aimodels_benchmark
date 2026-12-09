@@ -32,6 +32,19 @@ Hiçbir modele ek eğitim yapılmıyor.
 Scriptler:
 - `scripts/export/export_yolov8.py`: YOLOv8n ve YOLOv8s
 - `scripts/export/export_yolox_s.sh`: YOLOX-s
+- `scripts/export/get_ssd_mobilenetv2.sh`: SSD-MobileNetV2 TFLite dosyasını TI model zoo'dan indirir. Aynı dosyayı TI'ın kendi örneği de (`od-tfl-ssd_mobilenet_v2_300_float`) kullanıyor.
+
+## 2.2.1 Her modelin görüntü hazırlama şekli
+
+Modeller eğitilirken görüntüler belli bir şekilde hazırlanmış. Benchmark'ta da birebir aynı şekilde hazırlamazsak doğruluk gereksiz yere düşer. Tüm ayarlar tek bir dosyada, `scripts/common/preprocess.py` içinde duruyor. Hem PC'deki derleme hem de karttaki benchmark bu dosyayı kullanıyor.
+
+| Model | Renk sırası | Boyutlandırma | Piksel değerleri |
+|---|---|---|---|
+| YOLOv8n/s | RGB | Oran korunur, 640'a sığdırılır, boşluklar griyle (114) ortalanarak doldurulur | 0–1 arası (÷255) |
+| YOLOX-s | BGR | Oran korunur, 640'a sığdırılır, boşluk sağ ve alt kenarda (114) | 0–255, olduğu gibi |
+| SSD-MobileNetV2 | RGB | Doğrudan 300×300 (oran bozulur, model böyle eğitilmiş) | −1 ile +1 arası |
+
+SSD'nin ayarları TI'ın `model_configs.py` dosyasındaki tanımla karşılaştırıldı ve aynı olduğu doğrulandı: mean 127.5, scale 1/127.5, oran korunmadan boyutlandırma. Bu modelin çıktısı TFLite'ın kendi son işlem katmanından geliyor. Kutular 0–1 arası (y1, x1, y2, x2) olarak, sınıflar da 90'lık COCO numaralandırmasıyla veriliyor.
 
 ## 2.3 Derleme aracı kurulumu (PC)
 
@@ -107,6 +120,29 @@ python3 scripts/data/make_subsets.py --ann datasets/coco/annotations/instances_v
 ```
 
 Bu komutlar 1. adımın kalan işini tamamlıyor. Oluşan `data/splits/` klasörü repoya gönderilecek. Böylece herkes aynı listeyle çalışıyor.
+
+## 2.4 Derleme
+
+Script: `scripts/compile/compile_models.py`, container içinde ve `/home/root/bench` klasöründe çalıştırılıyor.
+
+```bash
+pip install "ultralytics>=8.3,<9" onnx onnxsim        # sadece export için
+python3 scripts/export/export_yolov8.py
+bash    scripts/export/export_yolox_s.sh
+bash    scripts/export/get_ssd_mobilenetv2.sh
+python3 scripts/compile/compile_models.py             # 4 modeli sırayla derler
+```
+
+Derleme ayarları:
+
+| Ayar | Değer | Anlamı |
+|---|---|---|
+| `tensor_bits` | 8 | INT8 |
+| `advanced_options:calibration_frames` | 100 | Kalibrasyonda kullanılan görüntü sayısı |
+| `advanced_options:calibration_iterations` | 5 | Kalibrasyonun kaç tur tekrarlanacağı (TI varsayılanı) |
+| `accuracy_level` | 1 | Kalibrasyonda ek ince ayar (TI varsayılanı) |
+
+Çıktı: `models/artifacts/<model>/`. Bu klasörler ve model dosyaları karta kopyalanacak.
 
 ## Karşılaşılan sorunlar
 
