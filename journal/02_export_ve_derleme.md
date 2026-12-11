@@ -191,6 +191,32 @@ python3 scripts/data/make_subsets.py --ann datasets/coco/annotations/instances_v
 
 Bu komutlar 1. adımın kalan işini tamamlıyor. Oluşan `data/splits/` klasörü repoya gönderilecek. Böylece herkes aynı listeyle çalışıyor.
 
+### Export sonuçları (2026-12-11)
+
+Export işlemi ayrı ve geçici bir container'da yapıldı (`docker run --rm`, torch CPU sürümü). Böylece TI'ın `tidl` container'ındaki paket sürümleri değişmedi.
+
+| Dosya | Boyut | Giriş | Çıkış |
+|---|---|---|---|
+| `yolov8n_640.onnx` | 12.8 MB | `images` [1,3,640,640] | `output0` [1,84,8400] |
+| `yolov8s_640.onnx` | 44.8 MB | `images` [1,3,640,640] | `output0` [1,84,8400] |
+| `yolox_s_640.onnx` | 35.9 MB | `images` [1,3,640,640] | `output` [1,8400,85] |
+| `ssd_mobilenet_v2_300_float.tflite` | 67.4 MB | [1,300,300,3] float32 | TFLite_Detection_PostProcess (4 tensör) |
+
+Çıkışların anlamı:
+- YOLOv8: 8400 aday kutu × (4 kutu koordinatı + 80 sınıf skoru).
+- YOLOX: 8400 aday × (4 kutu + 1 "nesne var mı" skoru + 80 sınıf). YOLOX'ta kutular henüz çözülmemiş, yani ızgara konumuna göre ham değerler halinde geliyor.
+- Üç ONNX modelde de NMS modelin dışında. Bu adımlar benchmark scriptinde CPU'da yapılacak.
+
+**YOLOX export'unda çıkan hatalar ve çözümleri** (YOLOX'un resmi kodu yeni kütüphane sürümlerinden daha eski):
+
+| Hata | Neden | Çözüm |
+|---|---|---|
+| `AssertionError: torch is required for pre-compiling ops` | Yeni setuptools, `pip install -e .` kurulumunu ayrı ve boş bir ortamda yapıyor, orada torch yok | Paket kurulmadı, YOLOX klasörü `PYTHONPATH`'e eklendi. Export için bu yeterli |
+| `AttributeError: module 'torch.onnx' has no attribute '_export'` | Bu fonksiyon torch 2.14'te kaldırılmış | YOLOX'un koduna dokunmadan, çağrı `torch.onnx.export(..., dynamo=False)` fonksiyonuna yönlendirildi. Bu, klasik ONNX exporter'ı (ultralytics de aynısını kullanıyor) |
+| `No module named 'onnxruntime'` (onnxsim adımı) | onnxsim sadeleştirmeyi doğrulamak için onnxruntime'a ihtiyaç duyuyor | Kurulum listesine onnxruntime eklendi. YOLOX'un scripti bu hatayı yutup "başarılı" yazdığı için, ONNX dosyasının gerçekten oluştuğu ayrıca kontrol ediliyor |
+
+Düzeltmeler `scripts/export/export_yolox_s.sh` içine işlendi.
+
 ## 2.4 Derleme
 
 Script: `scripts/compile/compile_models.py`, container içinde ve `/home/root/bench` klasöründe çalıştırılıyor.
