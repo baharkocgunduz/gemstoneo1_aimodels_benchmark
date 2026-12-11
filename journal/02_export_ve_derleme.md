@@ -1,7 +1,7 @@
 # 02 · Modelleri ONNX'e çevirme ve TIDL INT8 derleme
 
 **Tarih:** 2026-12-09
-**Durum:** PC kurulumu tamamlandı ✅ (2026-12-11). Sıradaki iş modellerin export ve derlenmesi
+**Durum:** export tamamlandı ✅, derleme yarıda bırakıldı ⏸ (2026-12-11 19:05, ara)
 
 Bu adımda hazır modelleri kartın anlayacağı biçime getiriyoruz. Süreç iki aşamalı:
 
@@ -241,6 +241,39 @@ Derleme ayarları:
 
 Çıktı: `models/artifacts/<model>/`. Bu klasörler ve model dosyaları karta kopyalanacak.
 
+### TIDL uyumluluk düzeltmeleri (2026-12-11)
+
+YOLOv8n'in ilk iki derleme denemesinde TIDL iki yapıyı tanımadı. İkisi de modelin hesapladığı sonucu değiştirmeden dönüştürüldü (`scripts/export/tidl_onnx_fix.py`, üç ONNX modele uygulandı):
+
+1. **5×5 MaxPool → art arda iki 3×3 MaxPool.** YOLOv8'in SPPF bloğundaki 5×5 MaxPool'u TIDL desteklemiyor. Art arda iki 3×3 MaxPool (stride 1) matematiksel olarak 5×5 ile aynı sonucu veriyor.
+2. **`Shape` düğümü → sabit değer.** Çıkıştaki kutu hesaplama kısmında kalan bir `Shape` düğümü, onnxsim ile sabit bir sayıya çevrildi. Giriş boyutu sabit olduğu için bu güvenli.
+
+Düzeltilmiş modellerin çıktısı orijinallerle birebir aynı (en büyük fark 0.0).
+
+### Derleme durumu (2026-12-11 19:05, durduruldu)
+
+Derleme beklenenden yavaş çıktı. TIDL kalibrasyonu PC'de tek çekirdekle, hızlandırıcıyı taklit ederek çalışıyor (100 görüntü × 5 tur = model başına 500 çalıştırma). Dört model paralel başlatıldı, sonra Bahar'ın isteğiyle ara verildi. Hiçbiri tamamlanmadı. TIDL kalibrasyonu yarıda kalınca devam edemiyor, bu yüzden bir dahaki sefere baştan derlenecekler.
+
+| Model | Çalıştığı süre | Hızlandırıcıya (C7x) giden / CPU'da kalan işlem | Alt grafik | Kaldığı yer |
+|---|---|---|---|---|
+| YOLOv8n | 27 dk | 235 / 2 | 3 | 1. alt grafiğin kalibrasyonu |
+| YOLOv8s | ~6 dk | 235 / 2 | 3 | 1. alt grafiğin kalibrasyonu |
+| YOLOX-s | ~6 dk | 280 / 4 | 1 | kalibrasyon başında |
+| SSD-MobileNetV2 | ~5 dk | 104 / 0 | 1 | ilk kalibrasyon turu, 83/100 |
+
+Yorum: Dört modelin de neredeyse tamamı hızlandırıcıda çalışacak. YOLOv8'de CPU'da kalan işlemlerden biri, kutu hesaplamasındaki iki değişkenli bir çıkarma (`/model.22/Sub_1`). TIDL bu tür çıkarmayı desteklemiyor, ama işlem çok küçük.
+
+**Yeniden başlatma (Bahar'ın bilgisayarında):**
+```bash
+docker start tidl        # bilgisayar yeniden başladıysa
+cd ~/edgeai-tidl-tools/bench
+~/tidl_setup_logs/step2/tidl_exec.sh python3 scripts/compile/compile_models.py --models ssd_mobilenetv2
+# diğerleri: --models yolov8n / yolov8s / yolox_s (ayrı terminallerde paralel çalıştırılabilir)
+```
+`tidl_exec.sh`, `setup.sh`'ı çağırmadan onun ayarladığı ortam değişkenleriyle container içinde komut çalıştırıyor. Bunun sebebi, `setup.sh`'ın her çağrıldığında TI paketlerini yeniden indirip kurması (~8 dk).
+
+> **Repoya henüz girmeyenler:** `tidl_onnx_fix.py`, `tidl_exec.sh`, `compile_models.py` iyileştirmeleri (shape inference ve ".bin oluşmadıysa hata ver" kontrolü) ve `NOTES.txt` (TI kurulumundan farklar, 1–14. maddeler). Bunlar şu an Bahar'ın bilgisayarında, `bench_changes.patch` olarak hazır. Bir sonraki oturumda eklenecek.
+
 ## Karşılaşılan sorunlar
 
 | Sorun | Neden | Çözüm |
@@ -248,4 +281,7 @@ Derleme ayarları:
 | Her terminal açılışında Label Studio başlıyordu | `~/.bashrc` dosyasının ilk 6 satırında eski bir otomatik başlatma komutu vardı | Satırlar silinmedi, başlarına `#` konarak etkisiz hale getirildi. Yedek: `~/.bashrc.yedek` |
 | Private repo PC'ye klonlanamadı | Terminalde GitHub giriş bilgisi yoktu | Bahar kendi terminalinde klonladı (kullanıcı adı + token) |
 | Docker imajı oluşturulurken `ReadTimeoutError` hatası | Yavaş internet, `torch` indirmesi zaman aşımına uğradı | pip için daha uzun bekleme süresi ve tekrar ayarı, CPU sürümü torch (yukarıya bakın) |
+| `setup.sh` her çağrıldığında kurulumu baştan yapıyor (~8 dk) | Script ortam değişkenlerini ayarlamanın yanında paketleri de yeniden kuruyor | `setup.sh` yerine ortam değişkenlerini doğrudan veren `tidl_exec.sh` kullanıldı |
+| TIDL 5×5 MaxPool ve `Shape` düğümünü desteklemiyor | TIDL katman desteği sınırlı | Eşdeğer dönüşümler (`tidl_onnx_fix.py`), çıktı farkı 0 |
+| Derleme çok yavaş (model başına 30 dk – 2.5 saat tahmini) | Kalibrasyon PC'de tek çekirdekle, hızlandırıcı taklit edilerek yapılıyor | 4 model paralel derlendi (12 çekirdek) |
 | COCO çok yavaş iniyordu (~20–45 KB/s) | Yavaş bağlantı ve aynı anda süren Docker indirmesi | Duraklatıldı, Docker bitince `wget -c` ile kaldığı yerden devam edecek |
