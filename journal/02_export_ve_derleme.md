@@ -145,7 +145,8 @@ Daha stabil bir bağlantıyla (PyPI ~1.3 MB/s, COCO ~0.6 MB/s) kaldığımız ye
 ```bash
 docker start tidl                 # bilgisayar yeniden başladıysa
 docker exec -it tidl bash         # container'a gir
-export SOC=am67a && source ./setup.sh   # araçlar kurulu olduğu için hızlı geçer
+# DİKKAT: setup.sh her çağrıldığında TI paketlerini yeniden indirip kuruyor (~8 dk).
+# Ortam değişkenleri için setup.sh yerine yardımcı script kullanılıyor (aşağıya bakın).
 ```
 
 **`setup.sh` içinde çıkan küçük hata:** NVIDIA'nın `onnx-graphsurgeon` paketi kurulurken `ModuleNotFoundError: No module named 'numpy'` hatası verdi. Bunun sebebi, pip'in paketi derlerken numpy'nin olmadığı ayrı ve boş bir ortam kullanması. Aynı sürüm `pip install --no-build-isolation` ile ayrıca kuruldu. Bu seçenek, pip'in mevcut ortamdaki numpy'yi kullanmasını sağlıyor. Şu an `onnx_graphsurgeon 0.3.26` yüklü.
