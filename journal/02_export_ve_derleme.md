@@ -1,7 +1,7 @@
 # 02 · Modelleri ONNX'e çevirme ve TIDL INT8 derleme
 
 **Tarih:** 2026-12-09
-**Durum:** duraklatıldı (2026-12-09 16:06). PC kurulumu internet sorunu nedeniyle yarıda kaldı, stabil bağlantıyla devam edilecek
+**Durum:** PC kurulumu tamamlandı ✅ (2026-12-11). Sıradaki iş modellerin export ve derlenmesi
 
 Bu adımda hazır modelleri kartın anlayacağı biçime getiriyoruz. Süreç iki aşamalı:
 
@@ -129,7 +129,39 @@ Kurulum Bahar'ın bilgisayarında (Ubuntu 24.04, 12 çekirdek, 15 GB RAM, Docker
   - Üçüncü değer `torch`'un sadece CPU sürümünü indiriyor. Normal sürümle birlikte birkaç GB'lık NVIDIA (CUDA) ekran kartı paketleri geliyor. Biz TIDL'in CPU araçlarını kullandığımız için bunlara ihtiyacımız yok. Derleme sonuçlarını bu değişiklik etkilemiyor.
 - Bahar'ın isteğiyle 16:06'da tüm işlemler durduruldu. Daha stabil bir internetle devam edilecek. Hiçbir şey silinmedi. Docker'ın daha önce indirdiği kısımlar ve yarım kalan `val2017.zip` (22 MB / ~780 MB) duruyor. İkisi de kaldığı yerden devam edecek.
 
-**Devam komutları:**
+### Kurulumun tamamlanması (2026-12-11)
+
+Daha stabil bir bağlantıyla (PyPI ~1.3 MB/s, COCO ~0.6 MB/s) kaldığımız yerden devam edildi:
+
+| Adım | Süre | Sonuç |
+|---|---|---|
+| Docker imajı (5. deneme, CPU torch) | 26 dk | `edgeai_tidl_tools_x86_ubuntu_22`, 5.82 GB. `torch-2.14.1+cpu` indi, hiç NVIDIA paketi inmedi |
+| COCO val2017 | 18 dk | 5000 görüntü ve etiketler |
+| Alt kümeler | <1 dk | 1000 benchmark (7433 etiket) + 100 kalibrasyon, sha256 `e45981daf9a331d7` |
+| `setup.sh` (SOC=am67a) | 22 dk | Başarılı (bir alt adım için aşağıdaki nota bakın) |
+
+**Kalıcı container (`tidl`):** TI'ın `run_docker.sh` scripti her çalıştırmada yeni bir container açıyor. `setup.sh`'ın kurduğu paketler (onnxruntime_tidl, tflite_runtime, tvm, dlr) container'ın kendi içine yazılıyor. Container kapanınca bu paketler de siliniyor. Bu yüzden `tidl` adında, silinmeyen bir container oluşturuldu. `~/edgeai-tidl-tools` klasörü container'ın içinde `/home/root` olarak görünüyor.
+
+```bash
+docker start tidl                 # bilgisayar yeniden başladıysa
+docker exec -it tidl bash         # container'a gir
+export SOC=am67a && source ./setup.sh   # araçlar kurulu olduğu için hızlı geçer
+```
+
+**`setup.sh` içinde çıkan küçük hata:** NVIDIA'nın `onnx-graphsurgeon` paketi kurulurken `ModuleNotFoundError: No module named 'numpy'` hatası verdi. Bunun sebebi, pip'in paketi derlerken numpy'nin olmadığı ayrı ve boş bir ortam kullanması. Aynı sürüm `pip install --no-build-isolation` ile ayrıca kuruldu. Bu seçenek, pip'in mevcut ortamdaki numpy'yi kullanmasını sağlıyor. Şu an `onnx_graphsurgeon 0.3.26` yüklü.
+
+**Doğrulama çıktısı:**
+```
+TIDL_TOOLS_PATH=/home/root/tools/AM67A/tidl_tools
+libtidl_onnxrt_EP.so  libtidl_tfl_delegate.so  libvx_tidl_rt.so  ti_cnnperfsim.out  device_config.cfg ...
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+tflite ok
+onnx_graphsurgeon 0.3.26
+torch 2.14.1+cpu
+```
+Listede `TIDLCompilationProvider` görünüyor. Bu, modelleri AM67A için derleyebileceğimiz anlamına geliyor.
+
+**Devam komutları (2026-12-09'da yazıldı, artık tamamlandı):**
 
 ```bash
 # 1) İmaj (CPU torch ile)

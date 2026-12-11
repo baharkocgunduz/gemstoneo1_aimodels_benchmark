@@ -1,7 +1,7 @@
 # 01 · Ortam ve veri seti hazırlığı
 
 **Tarih:** 2026-12-09
-**Durum:** kart hazır ✅ · veri alt kümeleri PC'de oluşturulacak
+**Durum:** tamamlandı ✅
 
 Bu adımın amacı üç şey:
 
@@ -123,7 +123,14 @@ python3 scripts/data/make_subsets.py \
 
 Script sahte bir veriyle denendi: 1000 ve 100 görüntü ayrıldı, iki liste çakışmadı.
 
-_Gerçek çıktı: (PC'de çalıştırılınca liste dosyaları ve parmak izi buraya eklenecek)_
+**Gerçek çıktı (2026-12-11):**
+```
+val2017 toplam görüntü: 5000, etiketli görüntü: 4952
+benchmark: 1000 görüntü, 7433 etiket
+kalibrasyon: 100 görüntü
+benchmark listesi sha256 (ilk 16): e45981daf9a331d7
+```
+Tam sha256: `benchmark_1000.txt` e45981daf9a331d790108c6b3fe3d126bfae4d13ef3329aca680cca680f0dab3 · `calib_100.txt` 7318f09a9a0934029473cbead64171ca23e90b7b27f9eeb483231c4dffd58d2d
 
 ---
 
