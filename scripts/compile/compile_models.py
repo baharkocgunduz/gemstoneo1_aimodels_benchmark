@@ -3,7 +3,7 @@
 
 Ne yapar:
   1. Modeli TIDL'in "derleme" moduyla açar.
-  2. 100 kalibrasyon görüntüsünü modelden geçirir. TIDL bu sırada her katmandaki
+  2. Kalibrasyon görüntülerini (varsayılan: 50 görüntü × 2 tur) modelden geçirir. TIDL bu sırada her katmandaki
      sayıların hangi aralıkta olduğunu öğrenir ve 8 bitlik tam sayılara çevirmeyi buna göre ayarlar.
   3. Kartın hızlandırıcısına özel dosyaları models/artifacts/<model>/ altına yazar.
      Bu klasör olduğu gibi karta kopyalanacak.
@@ -96,8 +96,8 @@ def main() -> None:
     p.add_argument("--models", nargs="+", default=list(MODELS))
     p.add_argument("--calib-list", default="data/splits/calib_100.txt")
     p.add_argument("--img-dir", default="datasets/coco/val2017")
-    p.add_argument("--n-calib", type=int, default=100)
-    p.add_argument("--iters", type=int, default=5)
+    p.add_argument("--n-calib", type=int, default=50)
+    p.add_argument("--iters", type=int, default=2)
     a = p.parse_args()
 
     for name in a.models:

@@ -235,8 +235,8 @@ Derleme ayarları:
 | Ayar | Değer | Anlamı |
 |---|---|---|
 | `tensor_bits` | 8 | INT8 |
-| `advanced_options:calibration_frames` | 100 | Kalibrasyonda kullanılan görüntü sayısı |
-| `advanced_options:calibration_iterations` | 5 | Kalibrasyonun kaç tur tekrarlanacağı (TI varsayılanı) |
+| `advanced_options:calibration_frames` | 50 (önce 100'dü, 2026-12-12'de düşürüldü) | Kalibrasyonda kullanılan görüntü sayısı |
+| `advanced_options:calibration_iterations` | 2 (önce 5'ti) | Kalibrasyonun kaç tur tekrarlanacağı |
 | `accuracy_level` | 1 | Kalibrasyonda ek ince ayar (TI varsayılanı) |
 
 Çıktı: `models/artifacts/<model>/`. Bu klasörler ve model dosyaları karta kopyalanacak.
@@ -307,6 +307,19 @@ scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py --models ssd_m
 - Takılan iki derleme durduruldu (kayıtları `compile_yolov8n_hung.log` ve `compile_yolov8s_hung.log` adıyla saklandı). YOLOv8n ve YOLOv8s, 16:40'ta tam ayarla (100 görüntü × 5 tur) yeniden başlatıldı.
 
 **Ölçümlere etkisi:** CPU'da kalan işlemler 8400 kutu için basit aritmetik. Kartta bunlar ARM çekirdeğinde çalışacak ve YOLOv8'in "sadece model" süresine dahil olacak, çünkü `sess.run()` içinde gerçekleşiyorlar. Sonuç tablosunda bu not olarak belirtilecek.
+
+### Kalibrasyon ayarının düşürülmesi (2026-12-12, Bahar'ın kararı)
+
+YOLOv8'lerin takılma sorunu çözüldükten sonra bile 100 görüntü × 5 tur ayarıyla derleme çok yavaş ilerledi. YOLOv8n'in ilk turu ~32 dk sürdü. YOLOv8s bu hızla geceye sarkacaktı.
+
+Neden bu kadar yavaş:
+- PC'de TIDL, kartın C7x hızlandırıcısını yazılımla ve bit düzeyinde birebir taklit ediyor. Her model için de tek çekirdek kullanıyor.
+- TI'ın kendi örneklerinde varsayılan ayar **2 görüntü × 5 tur** (`examples/osrt_python/common_utils.py`). Bizim 100 görüntü seçimimiz bunun 50 katı iş demekti.
+- Bunun internetle bir ilgisi yok, derleme çevrimdışı çalışıyor.
+
+**Karar:** Dört model de **en baştan, aynı ayarla, 50 görüntü × 2 tur** ile yeniden derlenecek. Böylece karşılaştırma adil kalıyor. Kalibrasyon görüntüleri `calib_100.txt` listesinin ilk 50'si. Bu görüntülerin hiçbiri benchmark'ta kullanılmıyor. `compile_models.py` dosyasında varsayılan değerler buna göre değiştirildi. INT8 kalibrasyonunda 25–50 görüntü genelde yeterli kabul ediliyor.
+
+Önceki 100 × 5 ayarıyla derlenen SSD (14 dk) ve YOLOX-s (89 dk) sonuçlarının üzerine yazılacak.
 
 ## Karşılaşılan sorunlar
 
