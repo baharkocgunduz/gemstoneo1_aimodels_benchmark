@@ -1,7 +1,7 @@
 # 02 · Modelleri ONNX'e çevirme ve TIDL INT8 derleme
 
 **Tarih:** 2026-12-09
-**Durum:** export tamamlandı ✅, derleme yarıda bırakıldı ⏸ (2026-12-11 19:05, ara)
+**Durum:** tamamlandı ✅ (2026-12-12). Dört model INT8 olarak derlendi
 
 Bu adımda hazır modelleri kartın anlayacağı biçime getiriyoruz. Süreç iki aşamalı:
 
@@ -319,7 +319,22 @@ Neden bu kadar yavaş:
 
 **Karar:** Dört model de **en baştan, aynı ayarla, 50 görüntü × 2 tur** ile yeniden derlenecek. Böylece karşılaştırma adil kalıyor. Kalibrasyon görüntüleri `calib_100.txt` listesinin ilk 50'si. Bu görüntülerin hiçbiri benchmark'ta kullanılmıyor. `compile_models.py` dosyasında varsayılan değerler buna göre değiştirildi. INT8 kalibrasyonunda 25–50 görüntü genelde yeterli kabul ediliyor.
 
-Önceki 100 × 5 ayarıyla derlenen SSD (14 dk) ve YOLOX-s (89 dk) sonuçlarının üzerine yazılacak.
+Önceki 100 × 5 ayarıyla derlenen SSD (14 dk) ve YOLOX-s (89 dk) sonuçlarının üzerine yazıldı.
+
+### ✅ Derleme sonuçları (50 görüntü × 2 tur, 2026-12-12)
+
+Dört model paralel derlendi (17:45'te başladı), hepsi hatasız:
+
+| Model | Derleme süresi | Hızlandırıcı (C7x) / CPU düğüm | Alt grafik | Derlenmiş ağ |
+|---|---|---|---|---|
+| SSD-MobileNetV2 | 6 dk | 104 / 0 | 1 | 18.5 MB |
+| YOLOX-s | 33 dk | 280 / 4 | 1 | 11.3 MB |
+| YOLOv8n | 37 dk | 226 / 11 | 1 | 5.3 MB |
+| YOLOv8s | 53 dk | 226 / 11 | 1 | ~13 MB |
+
+- Her model **tek alt grafikle** derlendi, yani ağın neredeyse tamamı tek seferde hızlandırıcıda çalışacak.
+- CPU'da kalanlar: YOLOv8'de çıkıştaki kutu hesabı ve sigmoid (`deny_list`), YOLOX'ta girişteki Focus dilimlemesi.
+- Karta gidecekler: Her model için `models/artifacts/<model>/` klasörü (tempDir hariç, model başına 5–18 MB) ve ilgili `.onnx` / `.tflite` dosyası.
 
 ## Karşılaşılan sorunlar
 
