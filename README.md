@@ -24,6 +24,7 @@ _Benchmark tamamlanınca tablo ve grafikler buraya eklenecek._
 | 02 | [Export ve TIDL INT8 derleme](journal/02_export_ve_derleme.md) | 🔄 araçlar kuruldu |
 | 03 | [Kartta benchmark](journal/03_kartta_benchmark.md) | ⏳ scriptler hazır |
 | 04 | Sonuçlar ve karşılaştırma | ⏳ |
+| Ek | [TI kurulumundan farklar (ham notlar)](journal/ek_tidl_kurulum_farklari.md) | — |
 
 ## Repo yapısı
 
