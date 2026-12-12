@@ -109,6 +109,7 @@ def main() -> None:
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
         opts = tidl_options(out, a.n_calib, a.iters, cfg.get("tidl_deny", ""))
+        opts.update(cfg.get("tidl_extra", {}))  # modele özel ek ayarlar (models.py)
         print(f"[derle] {name} -> {out}")
         images = list(calib_images(Path(a.calib_list), Path(a.img_dir), a.n_calib))
         (compile_onnx if cfg["runtime"] == "onnx" else compile_tflite)(cfg, opts, images)
