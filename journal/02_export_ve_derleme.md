@@ -290,6 +290,24 @@ scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py --models ssd_m
 
 **2026-12-12:** Bilgisayar yeniden başladığı için önce `docker start tidl` çalıştırıldı. Dört derleme aynı ayarlarla (100 görüntü × 5 tur) yeniden, paralel olarak başlatıldı.
 
+### YOLOv8 derlemesinin takılması ve çözümü (2026-12-12)
+
+**Sonuçlar:**
+- ✅ **SSD-MobileNetV2:** 14 dk, 104/104 düğüm hızlandırıcıda, tek alt grafik. Derlenmiş ağ 18.5 MB.
+- ✅ **YOLOX-s:** 89 dk, 284 düğümün 280'i hızlandırıcıda, tek alt grafik. Derlenmiş ağ 11.3 MB. CPU'da kalan 4 düğüm büyük ihtimalle giriş kısmındaki "Focus" bloğunun 2 adımlı dilimleme (Slice) işlemleri. TIDL bu dilimlemeyi desteklemiyor.
+- ⚠️ **YOLOv8n ve YOLOv8s:** 2.5 saatten fazla, ilk alt grafiğin kalibrasyonunda ilerlemeden bekledi.
+
+**Teşhis:** YOLOv8n sadece 2 görüntü × 1 turla ayrı bir klasöre derlendi. Bu deneme de 30 dakika boyunca aynı noktada kaldı, yani sorun yavaşlık değil, takılmaydı. TIDL, YOLOv8'in çıkışındaki kutu koordinatı hesabını (dist2bbox: Slice/Sub/Add/Div/Concat) ve sınıf skorlarının Sigmoid'ini iki küçük ayrı alt grafik olarak hızlandırıcıya almıştı. Takılma bu alt grafiklerin işlendiği yerde oluyordu. YOLOX'ta bu hesap modelin dışında kaldığı için orada sorun çıkmadı.
+
+**Çözüm:** Bu 11 düğüm, TIDL'in `deny_list:layer_name` ayarıyla CPU'da bırakıldı (`scripts/common/models.py` → `YOLOV8_DECODE_DENY`):
+`/model.22/` altındaki Slice, Slice_1, Sub, Add_1, Add_2, Div_1, Sub_1, Concat_2, Mul_2, Sigmoid, Concat_3
+
+- 2 görüntülük deneme bu ayarla **51 saniyede** bitti.
+- Yeni düğüm dağılımı (YOLOv8n): **226 hızlandırıcıda, 11 CPU'da, tek alt grafik**. Önceki dağılım 235/2 ve 3 alt grafikti.
+- Takılan iki derleme durduruldu (kayıtları `compile_yolov8n_hung.log` ve `compile_yolov8s_hung.log` adıyla saklandı). YOLOv8n ve YOLOv8s, 16:40'ta tam ayarla (100 görüntü × 5 tur) yeniden başlatıldı.
+
+**Ölçümlere etkisi:** CPU'da kalan işlemler 8400 kutu için basit aritmetik. Kartta bunlar ARM çekirdeğinde çalışacak ve YOLOv8'in "sadece model" süresine dahil olacak, çünkü `sess.run()` içinde gerçekleşiyorlar. Sonuç tablosunda bu not olarak belirtilecek.
+
 ## Karşılaşılan sorunlar
 
 | Sorun | Neden | Çözüm |
@@ -300,4 +318,5 @@ scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py --models ssd_m
 | `setup.sh` her çağrıldığında kurulumu baştan yapıyor (~8 dk) | Script ortam değişkenlerini ayarlamanın yanında paketleri de yeniden kuruyor | `setup.sh` yerine ortam değişkenlerini doğrudan veren `tidl_exec.sh` kullanıldı |
 | TIDL 5×5 MaxPool ve `Shape` düğümünü desteklemiyor | TIDL katman desteği sınırlı | Eşdeğer dönüşümler (`tidl_onnx_fix.py`), çıktı farkı 0 |
 | Derleme çok yavaş (model başına 30 dk – 2.5 saat tahmini) | Kalibrasyon PC'de tek çekirdekle, hızlandırıcı taklit edilerek yapılıyor | 4 model paralel derlendi (12 çekirdek) |
+| YOLOv8 kalibrasyonu takılıyordu | TIDL, kutu çözme hesabını iki küçük alt grafiğe bölüyordu | Bu 11 düğüm `deny_list` ile CPU'da bırakıldı, deneme 51 sn'de bitti |
 | COCO çok yavaş iniyordu (~20–45 KB/s) | Yavaş bağlantı ve aynı anda süren Docker indirmesi | Duraklatıldı, Docker bitince `wget -c` ile kaldığı yerden devam edecek |

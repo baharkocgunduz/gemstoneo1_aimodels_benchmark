@@ -28,11 +28,11 @@ from common.models import ARTIFACTS_DIR, MODELS  # noqa: E402
 from common.preprocess import PREPROCESS  # noqa: E402
 
 
-def tidl_options(artifacts: Path, n_calib: int, iters: int) -> dict:
+def tidl_options(artifacts: Path, n_calib: int, iters: int, deny: str = "") -> dict:
     tools = os.environ.get("TIDL_TOOLS_PATH")
     if not tools:
         sys.exit("TIDL_TOOLS_PATH yok. Önce container içinde: export SOC=am67a && source ./setup.sh")
-    return {
+    opts = {
         "tidl_tools_path": tools,
         "artifacts_folder": str(artifacts),
         "tensor_bits": 8,                       # INT8
@@ -41,6 +41,10 @@ def tidl_options(artifacts: Path, n_calib: int, iters: int) -> dict:
         "advanced_options:calibration_frames": n_calib,
         "advanced_options:calibration_iterations": iters,
     }
+    if deny:
+        # Bu düğümler TIDL'e verilmez, CPU'da çalışır (models.py'deki "tidl_deny")
+        opts["deny_list:layer_name"] = deny
+    return opts
 
 
 def calib_images(list_file: Path, img_dir: Path, n: int):
@@ -104,7 +108,7 @@ def main() -> None:
         out = Path(ARTIFACTS_DIR) / name
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
-        opts = tidl_options(out, a.n_calib, a.iters)
+        opts = tidl_options(out, a.n_calib, a.iters, cfg.get("tidl_deny", ""))
         print(f"[derle] {name} -> {out}")
         images = list(calib_images(Path(a.calib_list), Path(a.img_dir), a.n_calib))
         (compile_onnx if cfg["runtime"] == "onnx" else compile_tflite)(cfg, opts, images)
