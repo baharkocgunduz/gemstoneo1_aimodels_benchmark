@@ -250,6 +250,20 @@ YOLOv8n'in ilk iki derleme denemesinde TIDL iki yapıyı tanımadı. İkisi de m
 
 Düzeltilmiş modellerin çıktısı orijinallerle birebir aynı (en büyük fark 0.0).
 
+YOLOX'un SPP bloğundaki 9×9 ve 13×13 MaxPool'lar da aynı şekilde 4 ve 6 tane 3×3'e bölünüyor.
+
+**Sıralama (yeni bir makinede):** export → `tidl_onnx_fix.py` → derleme
+
+```bash
+scripts/pc/tidl_exec.sh python3 scripts/export/tidl_onnx_fix.py \
+    models/onnx/yolov8n_640.onnx models/onnx/yolov8s_640.onnx models/onnx/yolox_s_640.onnx
+scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py
+```
+
+`compile_models.py` dosyasına iki iyileştirme eklendi:
+- **Boyut bilgisi:** Derlemeden önce boyut bilgisi ONNX dosyasına yazılıyor (`onnx.shape_inference`). Bu yapılmazsa TIDL her katmanı "Unknown input dimension" diye reddediyor ve hiçbir katman hızlandırıcıya gitmiyor.
+- **Sessiz başarısızlık kontrolü:** Derleme "başarılı" görünüp hiçbir katmanı TIDL'e vermemiş olabiliyor. Bu durumda `.bin` dosyası oluşmuyor, script de artık bu durumda hata veriyor.
+
 ### Derleme durumu (2026-12-11 19:05, durduruldu)
 
 Derleme beklenenden yavaş çıktı. TIDL kalibrasyonu PC'de tek çekirdekle, hızlandırıcıyı taklit ederek çalışıyor (100 görüntü × 5 tur = model başına 500 çalıştırma). Dört model paralel başlatıldı, sonra Bahar'ın isteğiyle ara verildi. Hiçbiri tamamlanmadı. TIDL kalibrasyonu yarıda kalınca devam edemiyor, bu yüzden bir dahaki sefere baştan derlenecekler.
@@ -267,12 +281,14 @@ Yorum: Dört modelin de neredeyse tamamı hızlandırıcıda çalışacak. YOLOv
 ```bash
 docker start tidl        # bilgisayar yeniden başladıysa
 cd ~/edgeai-tidl-tools/bench
-~/tidl_setup_logs/step2/tidl_exec.sh python3 scripts/compile/compile_models.py --models ssd_mobilenetv2
+scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py --models ssd_mobilenetv2
 # diğerleri: --models yolov8n / yolov8s / yolox_s (ayrı terminallerde paralel çalıştırılabilir)
 ```
 `tidl_exec.sh`, `setup.sh`'ı çağırmadan onun ayarladığı ortam değişkenleriyle container içinde komut çalıştırıyor. Bunun sebebi, `setup.sh`'ın her çağrıldığında TI paketlerini yeniden indirip kurması (~8 dk).
 
-> **Repoya henüz girmeyenler:** `tidl_onnx_fix.py`, `tidl_exec.sh`, `compile_models.py` iyileştirmeleri (shape inference ve ".bin oluşmadıysa hata ver" kontrolü) ve `NOTES.txt` (TI kurulumundan farklar, 1–14. maddeler). Bunlar şu an Bahar'ın bilgisayarında, `bench_changes.patch` olarak hazır. Bir sonraki oturumda eklenecek.
+`tidl_onnx_fix.py`, `scripts/pc/tidl_exec.sh` ve `compile_models.py` iyileştirmeleri 2026-12-12'de repoya eklendi.
+
+**2026-12-12:** Bilgisayar yeniden başladığı için önce `docker start tidl` çalıştırıldı. Dört derleme aynı ayarlarla (100 görüntü × 5 tur) yeniden, paralel olarak başlatıldı.
 
 ## Karşılaşılan sorunlar
 

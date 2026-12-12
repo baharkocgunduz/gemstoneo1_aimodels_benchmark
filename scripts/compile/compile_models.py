@@ -8,12 +8,11 @@ Ne yapar:
   3. Kartın hızlandırıcısına özel dosyaları models/artifacts/<model>/ altına yazar.
      Bu klasör olduğu gibi karta kopyalanacak.
 
-Ön koşul (container içinde):
-  export SOC=am67a && source ./setup.sh     # TIDL_TOOLS_PATH değişkenini ayarlar
+Ön koşul: ONNX modellere önce scripts/export/tidl_onnx_fix.py uygulanmış olmalı.
 
-Kullanım (/home/root/bench içinde):
-  python3 scripts/compile/compile_models.py                # tüm modeller
-  python3 scripts/compile/compile_models.py --models yolov8n
+Kullanım (PC'de, bench klasöründe; tidl_exec.sh ortam değişkenlerini verir):
+  scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py                 # tüm modeller
+  scripts/pc/tidl_exec.sh python3 scripts/compile/compile_models.py --models yolov8n
 """
 import argparse
 import os
@@ -54,7 +53,12 @@ def calib_images(list_file: Path, img_dir: Path, n: int):
 
 
 def compile_onnx(cfg, opts, images):
+    import onnx
     import onnxruntime as ort
+    # TIDL her katmanın giriş/çıkış boyutlarını ONNX dosyasında görmek ister; yoksa tüm katmanları
+    # "Unknown input dimension" diye reddeder ve hiçbiri hızlandırıcıya gitmez. TI'ın kendi
+    # örnekleri (examples/osrt_python/ort/onnxrt_ep.py) gibi boyutları dosyanın içine yazıyoruz.
+    onnx.shape_inference.infer_shapes_path(cfg["file"], cfg["file"])
     so = ort.SessionOptions()
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     sess = ort.InferenceSession(
@@ -104,7 +108,11 @@ def main() -> None:
         print(f"[derle] {name} -> {out}")
         images = list(calib_images(Path(a.calib_list), Path(a.img_dir), a.n_calib))
         (compile_onnx if cfg["runtime"] == "onnx" else compile_tflite)(cfg, opts, images)
-        print(f"[tamam] {name}: {sorted(f.name for f in out.iterdir())}")
+        files = sorted(f.name for f in out.iterdir())
+        # Derleme "başarılı" görünüp hiçbir katmanı TIDL'e vermemiş olabilir; o zaman .bin dosyası çıkmaz
+        if not any(f.endswith(".bin") for f in files):
+            sys.exit(f"[HATA] {name}: TIDL artifacts (.bin) oluşmadı, log'daki 'not supported' satırlarına bakın. Dosyalar: {files}")
+        print(f"[tamam] {name}: {files}")
 
 
 if __name__ == "__main__":

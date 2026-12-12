@@ -42,7 +42,7 @@ if not hasattr(torch.onnx, "_export"):
 
 out = sys.argv[1]
 sys.argv = ["tools/export_onnx.py", "-n", "yolox-s", "-c", "yolox_s.pth",
-            "--output-name", out, "-o", "11"]
+            "--output-name", out, "--opset", "11"]
 runpy.run_path("tools/export_onnx.py", run_name="__main__")
 PY
 
