@@ -1,7 +1,9 @@
-# 03a · Kartta takılma hatası: C7x, SiLU'lu modelleri hızlı modda çalıştıramıyor
+# 03a · Kartta takılma hatası: YOLO modelleri C7x'te hızlı modda takılıyor
 
 **Tarih:** 12–13 Aralık 2026
-**Kısaca:** YOLOv8n, YOLOv8s ve YOLOX-s kartın hızlandırıcısında (C7x) ilk görüntüde hata vermeden sonsuza kadar takıldı. SSD-MobileNetV2 ise sorunsuz çalıştı. İki minik test ağıyla sebebin **SiLU aktivasyonu** olduğunu kanıtladık. Sorun bizim modellerimizde değil, kartın TIDL 11.0 hızlandırıcı yazılımında. Çözüm olarak SiLU'yu HardSwish ile değiştirdik. HardSwish kartta çalışıyor ama yeniden eğitim yapılmadığı için doğruluk 4–6 mAP puanı düşüyor.
+**Kısaca:** YOLOv8n, YOLOv8s ve YOLOX-s kartın hızlandırıcısında (C7x) ilk görüntüde hata vermeden sonsuza kadar takıldı. SSD-MobileNetV2 ise sorunsuz çalıştı. İki minik test ağıyla **SiLU aktivasyonunun tek başına takılmaya yol açtığını** kanıtladık. Ancak SiLU'yu HardSwish ile değiştirdiğimiz tam YOLOv8n de takıldı (14.12.2026). Yani SiLU sebeplerden biri, **tek sebep değil.** Diğer sebep henüz bilinmiyor.
+
+> **Düzeltme (14.12.2026):** Bu sayfanın ilk sürümünde HardSwish'i "çözüm" olarak yazmıştık. Bu yanlıştı: minik ağda işe yaradı ama tam modelde yaramadı. Aşağıda 11. deneme olarak eklendi.
 
 > Bu sayfa, aynı kartı (T3 Gemstone O1 / TI AM67A, SDK 11.0) kullanacak herkes için yazıldı. Sorun açıkça bilinsin diye bütün denemeler ve sonuçları sırasıyla burada.
 
@@ -38,7 +40,8 @@ Sürüm uyumu ayrıca kontrol edildi: kart kütüphanelerindeki ve PC aracındak
 | 7 | YOLOv8n normal mod + C7x kaydı (`debug_level=2`) | İlk 36 katman geçti, kayıt sonrasında kesildi | Takılma 36. katmandan sonra |
 | 8 | **Minik ReLU ağı** (5 conv + artık bağlantı + çıkış conv) | ✅ 10,8 ms | — |
 | 9 | **Aynı ağ, SiLU ile** (aynı ağırlıklar, aynı ayarlar) | ❌ 60 sn'de bitmedi | **Sebep SiLU** |
-| 10 | **Aynı ağ, HardSwish ile** | ✅ 10,9 ms | HardSwish takılmayı aşıyor, hız kaybı yok |
+| 10 | **Aynı ağ, HardSwish ile** | ✅ 10,9 ms | Minik ağda HardSwish takılmayı aşıyor, hız kaybı yok |
+| 11 | **Tam YOLOv8n, SiLU → HardSwish** (temiz kart) | ❌ 4,5 dk'da tek görüntü yok | SiLU tek sebep değil, tam modelde başka bir yapı da takılmaya yol açıyor |
 
 8, 9 ve 10. denemelerde yapı, ağırlıklar, derleme ayarları ve kart aynıydı. Tek fark aktivasyondu. Üç ağ da PC'deki taklitte (host emulation) doğru sonuç verdi (float ile korelasyon ≥ 0,999). Yani hata kartın hızlandırıcı tarafında.
 
@@ -61,7 +64,7 @@ Kartta hazır gelen 14 TI modelinin hiçbiri SiLU/Sigmoid kullanmıyor. TI de bu
 - TI forumunda aynı çipte (BeagleY-AI) "özel YOLO modeli C7x'te hatasız takılıyor" başlıklı bir konu var. [TI E2E](https://e2e.ti.com/support/microcontrollers/arm-based-microcontrollers-group/arm-based-microcontrollers/f/arm-based-microcontrollers-forum/1685235/am67a-tidl_subgraphrtcreate-hangs-indefinitely-on-am67a-target-beagle-y-ai-for-custom-yolo-style-backbone-no-error-no-crash-log)
 - T3 için TIDL'e dair yayınlanmış bir hata kaydı bulamadık. T3 forumunda başka bir kullanıcı kendi modelini `11_00_06_00` ile derleyip çalıştırmış ([T3 forum](https://community.t3gemstone.org/t/kendi-yapay-sinir-agimi-dnn-edgeai-ile-derleyip-gemstone-uzerinde-calistirma/928)).
 
-## 6. Çözüm: SiLU → HardSwish (yeniden eğitim yok)
+## 6. Denenen çözüm: SiLU → HardSwish (yeniden eğitim yok), tam modelde yetmedi
 
 HardSwish, TIDL'de tek katman olarak destekleniyor (`TIDL_HardSwishLayer`) ve SiLU'ya şekil olarak yakın. Her `Sigmoid + Mul` çifti tek bir `HardSwish` düğümüyle değiştirildi (`scripts/export/silu_to_hardswish.py`). Ağırlıklar resmi ağırlıklarla aynı kaldı.
 
@@ -75,13 +78,15 @@ HardSwish, TIDL'de tek katman olarak destekleniyor (`TIDL_HardSwishLayer`) ve Si
 
 (Bu ön ölçüm ultralytics'in mAP hesabıyla yapıldı. Kart sonuçları pycocotools ile hesaplanacak.)
 
-**Sonuç tablosunu okurken:**
+**Not:** Tam YOLOv8n HardSwish ile de takıldığı için bu değişiklikle benchmark yapılamadı (11. deneme). Tablo, ileride HardSwish'li bir çözüm denenirse doğruluk bedelini göstermek için duruyor.
+
+**HardSwish'li bir model ölçülürse:**
 - Hız, FPS ve bellek karşılaştırması adil, çünkü modellerin yapısı ve hesap yükü neredeyse aynı.
 - YOLO modellerinin doğruluğu orijinal modellerin doğruluğu değil. Kayıp, HardSwish ile kısa bir ince ayar eğitimiyle (fine-tune) geri kazanılabilir. Bu, benchmark tamamlandıktan sonra ayrı bir adım olarak planlandı.
 
 ## 7. Bu karta model koyacaklar için notlar
 
-1. SiLU (Swish) kullanan modeller bu kartta (SDK 11.0) hızlandırıcıda takılıyor. PC'deki derleme ve taklit bunu **göstermiyor**.
+1. SiLU (Swish) kullanan modeller bu kartta (SDK 11.0) hızlandırıcıda takılıyor. SiLU'yu kaldırmak YOLOv8n için yetmedi. PC'deki derleme ve taklit bu takılmaları **göstermiyor**.
 2. Bir model takılırsa süreci öldürmek hızlandırıcıyı açmıyor, kartı yeniden başlatmak gerekiyor.
 3. Takılmayı izleme modu (`debug_level=3`) gizliyor. Model o modda çalışıyor.
 4. Hızlı test için iki minik ağ yeterli: `scripts/debug/make_act_nets.py` ve `scripts/board/silu_test_as_root.sh`.
