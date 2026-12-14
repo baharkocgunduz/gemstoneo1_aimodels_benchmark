@@ -75,6 +75,28 @@ MODELS = {
         "postprocess": "ssd_tflite",
         "tidl_extra": SSD_DETECTION_THRESHOLDS,
     },
+    # TI'ın ReLU'lu YOLOX-s'i (od-8220). Resmi YOLO'lar C7x'te takıldığı için (journal/03a), 2026-12-14.
+    # Ayarlar TI'ın kendi model ayar dosyasından (yolox_s_lite_640x640_20220221_model_config.yaml):
+    #   ön işleme  : BGR, 0-255, sağ-alt köşeye 114 dolgulu letterbox -> bizim "yolox" ile aynı
+    #   son işleme : NMS modelin içinde (TIDL tespit katmanı, meta_arch_type 6), çıktı [N,5] kutu+skor ve [N] sınıf
+    #   16 bit     : TI'ın seçtiği birkaç çıkış katmanı 16 bit (doğruluk için TI'ın kendi tarifi)
+    "yolox_s_lite": {
+        "file": "models/onnx/yolox_s_lite_640x640_20220221_model.onnx",  # scripts/export/get_ti_yolox_s_lite.sh
+        "runtime": "onnx",
+        "input_size": 640,
+        "preprocess": "yolox",
+        "postprocess": "ti_od",
+        "tidl_extra": {
+            "object_detection:meta_arch_type": 6,
+            "object_detection:meta_layers_names_list": "models/onnx/yolox_s_lite_640x640_20220221_model.prototxt",
+            "advanced_options:output_feature_16bit_names_list": "1033, 711, 712, 713, 727, 728, 728, 743, 744, 745",
+            # COCO mAP için düşük eşik (YOLOX resmi değerlendirmesi: NMS IoU 0.65)
+            "object_detection:confidence_threshold": 0.01,
+            "object_detection:nms_threshold": 0.65,
+            "object_detection:top_k": 500,
+            "object_detection:keep_top_k": 300,
+        },
+    },
 }
 
 # Derlenmiş modellerin (TIDL artifacts) konacağı yer

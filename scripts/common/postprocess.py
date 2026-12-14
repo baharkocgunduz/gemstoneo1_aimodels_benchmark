@@ -5,6 +5,7 @@ Eşik değerleri her modelin kendi resmi değerlendirme ayarlarından alındı:
   YOLOv8 : conf 0.001, NMS IoU 0.7, en fazla 300 tespit (ultralytics val)
   YOLOX  : conf 0.001, NMS IoU 0.65 (YOLOX eval)
   SSD    : NMS modelin içinde (TFLite_Detection_PostProcess), sadece koordinat çevrimi
+  TI lite: NMS modelin içinde (TIDL tespit katmanı), sadece koordinat çevrimi
 """
 import numpy as np
 
@@ -124,4 +125,20 @@ def ssd_tflite(outputs, meta, image_id, conf=0.001):
     return _to_coco(image_id, boxes, s, (c + 1).tolist())
 
 
-POSTPROCESS = {"yolov8": yolov8, "yolox": yolox, "ssd_tflite": ssd_tflite}
+def ti_od(outputs, meta, image_id, conf=0.001):
+    """TI lite modelleri (NMS modelin içinde, TIDL meta_arch).
+
+    Çıktılar: kutular [1,N,5] = x1,y1,x2,y2,skor (640'lık giriş koordinatında) ve sınıflar [1,N] (0..79).
+    Sıra her zaman garanti olmadığı için son boyutu 5 olanı kutu olarak alıyoruz.
+    Dolgu sağ-alt köşede olduğu için sadece ölçek geri alınıyor.
+    """
+    arrs = [np.asarray(o) for o in outputs]
+    dets = next(a for a in arrs if a.shape[-1] == 5).reshape(-1, 5)
+    labels = next(a for a in arrs if a.shape[-1] != 5).reshape(-1)
+    m = dets[:, 4] > conf
+    dets, labels = dets[m], labels[m].astype(np.int64)
+    boxes = _clip(dets[:, :4] / meta["ratio"], meta["orig_hw"])
+    return _to_coco(image_id, boxes, dets[:, 4], [COCO80_TO_91[c] for c in labels])
+
+
+POSTPROCESS = {"yolov8": yolov8, "yolox": yolox, "ssd_tflite": ssd_tflite, "ti_od": ti_od}
