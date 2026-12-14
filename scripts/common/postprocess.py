@@ -129,12 +129,16 @@ def ti_od(outputs, meta, image_id, conf=0.001):
     """TI lite modelleri (NMS modelin içinde, TIDL meta_arch).
 
     Çıktılar: kutular [1,N,5] = x1,y1,x2,y2,skor (640'lık giriş koordinatında) ve sınıflar [1,N] (0..79).
-    Sıra her zaman garanti olmadığı için son boyutu 5 olanı kutu olarak alıyoruz.
+    Sıra her zaman garanti olmadığı için kutu dizisini şekline göre buluyoruz.
     Dolgu sağ-alt köşede olduğu için sadece ölçek geri alınıyor.
     """
     arrs = [np.asarray(o) for o in outputs]
-    dets = next(a for a in arrs if a.shape[-1] == 5).reshape(-1, 5)
-    labels = next(a for a in arrs if a.shape[-1] != 5).reshape(-1)
+    # Kutu dizisi en az 2 boyutlu ve son boyutu 5. Tam 5 tespit çıkan görüntüde sınıf dizisi de [.., 5]
+    # olabildiği için sadece son boyuta bakmak yetmiyor (2026-12-14'te float koşuda bu yüzden çöktü).
+    i = next(k for k, a in enumerate(arrs) if a.ndim >= 2 and a.shape[-1] == 5 and a.size % 5 == 0
+             and any(b.size * 5 == a.size for j, b in enumerate(arrs) if j != k))
+    dets = arrs[i].reshape(-1, 5)
+    labels = next(a for j, a in enumerate(arrs) if j != i).reshape(-1)
     m = dets[:, 4] > conf
     dets, labels = dets[m], labels[m].astype(np.int64)
     boxes = _clip(dets[:, :4] / meta["ratio"], meta["orig_hw"])
