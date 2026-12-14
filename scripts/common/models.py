@@ -32,7 +32,7 @@ SSD_DETECTION_THRESHOLDS = {
 
 MODELS = {
     "yolov8n": {
-        "file": "models/onnx/yolov8n_640.onnx",
+        "file": "models/onnx/yolov8n_640_hswish.onnx",  # SiLU -> HardSwish (scripts/export/silu_to_hardswish.py), bkz. journal/03a_silu_takilma_hatasi.md
         "runtime": "onnx",
         "input_size": 640,
         "preprocess": "yolov8",
@@ -40,7 +40,7 @@ MODELS = {
         "tidl_deny": YOLOV8_DECODE_DENY,
     },
     "yolov8s": {
-        "file": "models/onnx/yolov8s_640.onnx",
+        "file": "models/onnx/yolov8s_640_hswish.onnx",  # SiLU -> HardSwish
         "runtime": "onnx",
         "input_size": 640,
         "preprocess": "yolov8",
@@ -48,17 +48,30 @@ MODELS = {
         "tidl_deny": YOLOV8_DECODE_DENY,
     },
     "yolox_s": {
-        "file": "models/onnx/yolox_s_640.onnx",
+        "file": "models/onnx/yolox_s_640_hswish.onnx",  # SiLU -> HardSwish
         "runtime": "onnx",
         "input_size": 640,
         "preprocess": "yolox",
         "postprocess": "yolox",
     },
     "ssd_mobilenetv2": {
-        "file": "models/tflite/ssd_mobilenet_v2_300_float_maxdet100.tflite",  # scripts/export/patch_ssd_postprocess.py ile
+        # patch_ssd_postprocess.py (100 tespit) + TI tidlTfliteModelOptimize (uint8 giriş, (x-127.5)/127.5 modelin içinde).
+        # Float girişle INT8 doğruluk çöküyordu (50 görüntüde mAP 5,7 -> 22,0), 2026-12-14. Eski: artifacts_old/ssd_floatin_maxdet100
+        "file": "models/tflite/ssd_mobilenet_v2_300_maxdet100_u8in.tflite",
         "runtime": "tflite",
         "input_size": 300,
-        "preprocess": "ssd_tflite",
+        "preprocess": "ssd_tflite_u8",
+        "postprocess": "ssd_tflite",
+        # Asimetrik nicemleme (TI'ın AM67A önerisi, edgeai-tidl-tools nicemleme belgesi; bkz. journal/03b). Simetrikte ilk
+        # depthwise bloklarda katman korelasyonu 0,63'e düşüyordu; 50 görüntüde mAP 24,1 -> 35,1 (float 34,3).
+        "tidl_extra": {**SSD_DETECTION_THRESHOLDS, "advanced_options:quantization_scale_type": 4},
+    },
+    # Doğruluk teşhisi denemesi (2026-12-14): TI örneğindeki gibi uint8 giriş, ön işleme modelin içinde
+    "ssd_mobilenetv2_u8in": {
+        "file": "models/tflite/ssd_mobilenet_v2_300_maxdet100_u8in.tflite",  # tidlTfliteModelOptimize ile
+        "runtime": "tflite",
+        "input_size": 300,
+        "preprocess": "ssd_tflite_u8",
         "postprocess": "ssd_tflite",
         "tidl_extra": SSD_DETECTION_THRESHOLDS,
     },

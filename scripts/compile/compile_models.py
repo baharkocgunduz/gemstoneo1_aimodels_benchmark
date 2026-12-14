@@ -28,14 +28,14 @@ from common.models import ARTIFACTS_DIR, MODELS  # noqa: E402
 from common.preprocess import PREPROCESS  # noqa: E402
 
 
-def tidl_options(artifacts: Path, n_calib: int, iters: int, deny: str = "") -> dict:
+def tidl_options(artifacts: Path, n_calib: int, iters: int, deny: str = "", bits: int = 8) -> dict:
     tools = os.environ.get("TIDL_TOOLS_PATH")
     if not tools:
         sys.exit("TIDL_TOOLS_PATH yok. Önce container içinde: export SOC=am67a && source ./setup.sh")
     opts = {
         "tidl_tools_path": tools,
         "artifacts_folder": str(artifacts),
-        "tensor_bits": 8,                       # INT8
+        "tensor_bits": bits,                    # 8 = INT8 (benchmark), 16 = doğruluk teşhisi için
         "accuracy_level": 1,                    # kalibrasyonda ek ince ayar (TI varsayılanı)
         "debug_level": 0,
         "advanced_options:calibration_frames": n_calib,
@@ -96,8 +96,13 @@ def main() -> None:
     p.add_argument("--models", nargs="+", default=list(MODELS))
     p.add_argument("--calib-list", default="data/splits/calib_100.txt")
     p.add_argument("--img-dir", default="datasets/coco/val2017")
-    p.add_argument("--n-calib", type=int, default=50)
+    p.add_argument("--n-calib", type=int, default=50)   # 50 görüntü x 2 tur: 2026-12-12 kararı (100x5 PC taklidinde saatler sürüyordu)
     p.add_argument("--iters", type=int, default=2)
+    p.add_argument("--tensor-bits", type=int, choices=(8, 16, 32), default=8)
+    p.add_argument("--scale-type", type=int, default=None,
+                   help="advanced_options:quantization_scale_type (TI AM67A için 4 = asimetrik önerir)")
+    p.add_argument("--artifacts-root", default=ARTIFACTS_DIR,
+                   help="Deneme derlemeleri için ayrı klasör (asıl models/artifacts'a dokunmamak için)")
     a = p.parse_args()
 
     for name in a.models:
@@ -105,11 +110,13 @@ def main() -> None:
         if not Path(cfg["file"]).exists():
             print(f"[atla] {name}: {cfg['file']} yok, önce export edin")
             continue
-        out = Path(ARTIFACTS_DIR) / name
+        out = Path(a.artifacts_root) / name
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
-        opts = tidl_options(out, a.n_calib, a.iters, cfg.get("tidl_deny", ""))
+        opts = tidl_options(out, a.n_calib, a.iters, cfg.get("tidl_deny", ""), a.tensor_bits)
         opts.update(cfg.get("tidl_extra", {}))  # modele özel ek ayarlar (models.py)
+        if a.scale_type is not None:
+            opts["advanced_options:quantization_scale_type"] = a.scale_type
         print(f"[derle] {name} -> {out}")
         images = list(calib_images(Path(a.calib_list), Path(a.img_dir), a.n_calib))
         (compile_onnx if cfg["runtime"] == "onnx" else compile_tflite)(cfg, opts, images)

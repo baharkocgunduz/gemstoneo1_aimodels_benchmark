@@ -15,7 +15,20 @@
 
 ## Sonuçlar
 
-_Benchmark tamamlanınca tablo ve grafikler buraya eklenecek._
+### SSD-MobileNetV2 (tamamlandı)
+
+Kart: T3 Gemstone O1, INT8, TIDL (C7x). 1000 görüntü, resmi COCO değerlendirmesi.
+
+| Çalıştırma | mAP@0.5:0.95 | mAP@0.5 | Gecikme ort. (ms) | p50 / p95 (ms) | FPS | Model yükleme RAM (MB) |
+|---|---|---|---|---|---|---|
+| **Kart, INT8** | **28,3** | **45,1** | **18,8** | 18,2 / 25,5 | **53,2** | 25 |
+| PC işlemci, float (referans) | 29,0 | 45,7 | 79,7 | 79,4 / 87,2 | 12,6 | 43 |
+
+Gecikme sadece modelin çalışma süresi (ön ve son işleme hariç). Doğruluğun 1,9'dan 28,3'e nasıl çıktığı: [journal/03b](journal/03b_ssd_dogruluk.md). Ham veriler: [`results/ssd_eval/`](results/ssd_eval/).
+
+### YOLOv8n, YOLOv8s, YOLOX-s
+
+_Kartta takılma sorunu çözülünce eklenecek (bkz. [journal/03a](journal/03a_silu_takilma_hatasi.md))._
 
 ## Journal
 
@@ -24,8 +37,9 @@ _Benchmark tamamlanınca tablo ve grafikler buraya eklenecek._
 | 00 | [Plan](journal/00_plan.md) | ✅ |
 | 01 | [Ortam ve veri seti](journal/01_ortam_ve_veri.md) | ✅ |
 | 02 | [Export ve TIDL INT8 derleme](journal/02_export_ve_derleme.md) | ✅ |
-| 03 | [Kartta benchmark](journal/03_kartta_benchmark.md) | ⏳ SSD ölçüldü, YOLO'lar kartta takılıyor |
+| 03 | [Kartta benchmark](journal/03_kartta_benchmark.md) | ⏳ SSD bitti, YOLO'lar kartta takılıyor |
 | 03a | [Kartta takılma hatası: SiLU](journal/03a_silu_takilma_hatasi.md) | ⏳ kısmen teşhis edildi |
+| 03b | [SSD doğruluğunu düzeltmek](journal/03b_ssd_dogruluk.md) | ✅ |
 | 04 | Sonuçlar ve karşılaştırma | ⏳ |
 | Ek | [TI kurulumundan farklar (ham notlar)](journal/ek_tidl_kurulum_farklari.md) | — |
 

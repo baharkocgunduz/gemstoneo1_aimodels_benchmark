@@ -112,9 +112,9 @@ def summarize(ms):
     }
 
 
-def bench_model(name, images, img_dir, out_dir, warmup, cpu_only):
+def bench_model(name, images, img_dir, out_dir, warmup, cpu_only, artifacts_root=ARTIFACTS_DIR):
     cfg = MODELS[name]
-    artifacts = Path(ARTIFACTS_DIR) / name
+    artifacts = Path(artifacts_root) / name
     pre = PREPROCESS[cfg["preprocess"]]
     post = POSTPROCESS[cfg["postprocess"]]
 
@@ -187,6 +187,7 @@ def bench_model(name, images, img_dir, out_dir, warmup, cpu_only):
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--models", nargs="+", default=list(MODELS))
+    p.add_argument("--artifacts-root", default=ARTIFACTS_DIR, help="Deneme derlemeleri için ayrı artifacts klasörü")
     p.add_argument("--ann", default="data/splits/instances_val2017_bench1000.json",
                    help="görüntü id'lerini almak için (sadece images bölümü okunur)")
     p.add_argument("--list", default="data/splits/benchmark_1000.txt")
@@ -210,7 +211,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name in a.models:
         print(f"\n=== {name} ===", flush=True)
-        bench_model(name, images, Path(a.img_dir), out, a.warmup, a.cpu_only)
+        bench_model(name, images, Path(a.img_dir), out, a.warmup, a.cpu_only, a.artifacts_root)
 
 
 if __name__ == "__main__":

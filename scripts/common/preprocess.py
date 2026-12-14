@@ -50,4 +50,11 @@ def ssd_tflite(img_bgr, size=300):
     return np.ascontiguousarray(x[None]), {"orig_hw": (h, w)}
 
 
-PREPROCESS = {"yolov8": yolov8, "yolox": yolox, "ssd_tflite": ssd_tflite}
+def ssd_tflite_u8(img_bgr, size=300):
+    """TI'ın kendi örneğindeki gibi: uint8 RGB giriş; (x-127.5)/127.5 modelin içinde (tidlTfliteModelOptimize)."""
+    h, w = img_bgr.shape[:2]
+    img = cv2.resize(img_bgr, (size, size), interpolation=cv2.INTER_LINEAR)
+    return np.ascontiguousarray(img[:, :, ::-1][None]), {"orig_hw": (h, w)}
+
+
+PREPROCESS = {"yolov8": yolov8, "yolox": yolox, "ssd_tflite": ssd_tflite, "ssd_tflite_u8": ssd_tflite_u8}

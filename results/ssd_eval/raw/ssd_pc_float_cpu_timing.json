@@ -1,0 +1,29 @@
+{
+  "model": "ssd_mobilenetv2",
+  "runtime": "tflite",
+  "accelerator": "CPU",
+  "input_size": 300,
+  "warmup_runs": 2,
+  "inference": {
+    "n": 1000,
+    "mean_ms": 79.678,
+    "p50_ms": 79.433,
+    "p95_ms": 87.18,
+    "min_ms": 73.406,
+    "max_ms": 148.427,
+    "std_ms": 5.604
+  },
+  "fps": 12.55,
+  "preprocess_mean_ms": 0.642,
+  "postprocess_mean_ms": 0.408,
+  "model_load_s": 0.05,
+  "memory": {
+    "available_before_mb": 11848.1,
+    "used_by_load_mb": 42.7,
+    "used_peak_mb": 71.6,
+    "process_peak_rss_mb": 262.5
+  },
+  "num_detections": 98535,
+  "host": "0d651d0eb565",
+  "sdk": ""
+}

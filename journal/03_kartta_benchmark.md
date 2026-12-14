@@ -1,6 +1,6 @@
 # 03 · Kartta benchmark
 
-**Durum:** hazırlanıyor (scriptler yazıldı, derleme bitince karta kopyalanacak)
+**Durum:** SSD-MobileNetV2 tamamlandı (kart INT8: 28,3 mAP, 18,8 ms, 53 FPS; ayrıntı [03b](03b_ssd_dogruluk.md)). YOLO modelleri kartta takılıyor ([03a](03a_silu_takilma_hatasi.md)).
 
 ## Süreç ve tahmini süreler
 

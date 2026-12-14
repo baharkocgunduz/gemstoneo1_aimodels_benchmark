@@ -1,0 +1,100 @@
+
+=== ssd_mobilenetv2 ===
+  [ssd_mobilenetv2] 0/1000  son gecikme 13.72 ms
+  [ssd_mobilenetv2] 100/1000  son gecikme 13.76 ms
+  [ssd_mobilenetv2] 200/1000  son gecikme 13.77 ms
+  [ssd_mobilenetv2] 300/1000  son gecikme 13.78 ms
+  [ssd_mobilenetv2] 400/1000  son gecikme 13.79 ms
+  [ssd_mobilenetv2] 500/1000  son gecikme 13.68 ms
+  [ssd_mobilenetv2] 600/1000  son gecikme 13.71 ms
+  [ssd_mobilenetv2] 700/1000  son gecikme 13.63 ms
+  [ssd_mobilenetv2] 800/1000  son gecikme 14.14 ms
+  [ssd_mobilenetv2] 900/1000  son gecikme 13.73 ms
+{
+  "model": "ssd_mobilenetv2",
+  "runtime": "tflite",
+  "accelerator": "TIDL (C7x/MMA)",
+  "input_size": 300,
+  "warmup_runs": 20,
+  "inference": {
+    "n": 1000,
+    "mean_ms": 13.762,
+    "p50_ms": 13.752,
+    "p95_ms": 13.9,
+    "min_ms": 13.568,
+    "max_ms": 15.057,
+    "std_ms": 0.116
+  },
+  "fps": 72.66,
+  "preprocess_mean_ms": 12.065,
+  "postprocess_mean_ms": 0.839,
+  "model_load_s": 0.27,
+  "memory": {
+    "available_before_mb": 2323.9,
+    "used_by_load_mb": 19.2,
+    "used_peak_mb": 23.7,
+    "process_peak_rss_mb": 153.4
+  },
+  "num_detections": 781,
+  "host": "gemstone",
+  "sdk": "11_00_00"
+}
+
+=== yolov8n ===
+
+Clean up and exit while handling signal 15
+Application did not close some rpmsg_char devices
+
+ Number of subgraphs:1 , 104 nodes delegated out of 104 nodes 
+ 
+APP: Init ... !!!
+  1399.029415 s: MEM: Init ... !!!
+  1399.029474 s: MEM: Initialized DMA HEAP (fd=6) !!!
+  1399.029752 s: MEM: Init ... Done !!!
+  1399.029768 s: IPC: Init ... !!!
+  1399.037328 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  1399.047109 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  1399.047330 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  1399.047338 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  1399.047343 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  1399.049038 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  1399.049244 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  1399.049395 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  1399.049551 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  1399.049558 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  1399.049571 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  1443.160740 s: IPC: Deinit ... !!!
+  1443.161607 s: IPC: DeInit ... Done !!!
+  1443.161631 s: MEM: Deinit ... !!!
+  1443.161640 s: DDR_SHARED_MEM: Alloc's: 10 alloc's of 19275232 bytes 
+  1443.161644 s: DDR_SHARED_MEM: Free's : 10 free's  of 19275232 bytes 
+  1443.161649 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  1443.161661 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+libtidl_onnxrt_EP loaded 0xaaaaedabc450 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 226, Total Nodes - 237 
+APP: Init ... !!!
+  1443.808243 s: MEM: Init ... !!!
+  1443.808322 s: MEM: Initialized DMA HEAP (fd=3) !!!
+  1443.808508 s: MEM: Init ... Done !!!
+  1443.808515 s: IPC: Init ... !!!
+  1443.816310 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  1443.823096 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  1443.823126 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  1443.823131 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  1443.823136 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  1443.823605 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  1443.823767 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  1443.823879 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  1443.824040 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  1443.824049 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  1443.824055 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO

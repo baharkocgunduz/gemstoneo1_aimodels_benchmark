@@ -1,0 +1,8 @@
+# Float (PC CPU, ONNX Runtime) resmi COCO mAP, bench1000. SiLU = orijinal, HardSwish = scripts/export/silu_to_hardswish.py (yeniden eğitim yok)
+model      aktivasyon mAP50-95  mAP50
+yolov8n    silu          36.09  49.72
+yolov8n    hswish        30.26  43.29
+yolov8s    silu          45.54  61.26
+yolov8s    hswish        39.60  54.85
+yolox_s    silu          41.19  59.26
+yolox_s    hswish        37.27  56.22

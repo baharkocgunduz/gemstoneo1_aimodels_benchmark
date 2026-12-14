@@ -1,0 +1,29 @@
+{
+  "model": "ssd_mobilenetv2",
+  "runtime": "tflite",
+  "accelerator": "TIDL (C7x/MMA)",
+  "input_size": 300,
+  "warmup_runs": 20,
+  "inference": {
+    "n": 1000,
+    "mean_ms": 18.74,
+    "p50_ms": 17.925,
+    "p95_ms": 25.345,
+    "min_ms": 13.863,
+    "max_ms": 35.866,
+    "std_ms": 3.407
+  },
+  "fps": 53.36,
+  "preprocess_mean_ms": 12.076,
+  "postprocess_mean_ms": 4.043,
+  "model_load_s": 0.9,
+  "memory": {
+    "available_before_mb": 2341.5,
+    "used_by_load_mb": 4.6,
+    "used_peak_mb": 51.1,
+    "process_peak_rss_mb": 196.3
+  },
+  "num_detections": 98312,
+  "host": "gemstone",
+  "sdk": "11_00_00"
+}

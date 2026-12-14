@@ -1,0 +1,4 @@
+=== silu testi başladı 18:24:50, açık kalma: up 58 minutes
+relu_net OK   [ 0.3s] run 2: 10.8 ms
+silu_net HANG (60 sn'de bitmedi) -> durduruldu
+=== bitti 18:25:52

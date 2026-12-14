@@ -1,0 +1,38 @@
+[   0.0s] session açılıyor
+libtidl_onnxrt_EP loaded 0xaaab12ee1b80 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 12, Total Nodes - 12 
+APP: Init ... !!!
+  3545.751012 s: MEM: Init ... !!!
+  3545.751114 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  3545.751403 s: MEM: Init ... Done !!!
+  3545.751450 s: IPC: Init ... !!!
+  3545.759106 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  3545.769579 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  3545.769947 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  3545.769999 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  3545.770027 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  3545.771500 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  3545.771752 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  3545.771963 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  3545.772177 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  3545.772219 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  3545.772259 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[   0.1s] session hazır
+[   0.2s] run 0: 17.2 ms
+[   0.2s] run 1: 10.8 ms
+[   0.3s] run 2: 10.8 ms
+[   0.3s] TAMAM
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  3546.040246 s: IPC: Deinit ... !!!
+  3546.042402 s: IPC: DeInit ... Done !!!
+  3546.042537 s: MEM: Deinit ... !!!
+  3546.042573 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 4019440 bytes 
+  3546.042601 s: DDR_SHARED_MEM: Free's : 7 free's  of 4019440 bytes 
+  3546.042627 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  3546.042671 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

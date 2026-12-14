@@ -1,0 +1,26 @@
+
+=== yolov8n ===
+
+Clean up and exit while handling signal 15
+Application did not close some rpmsg_char devices
+libtidl_onnxrt_EP loaded 0xaaaafdd3e270 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 169, Total Nodes - 180 
+APP: Init ... !!!
+   534.368681 s: MEM: Init ... !!!
+   534.368739 s: MEM: Initialized DMA HEAP (fd=5) !!!
+   534.369193 s: MEM: Init ... Done !!!
+   534.369218 s: IPC: Init ... !!!
+   534.376724 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+   534.385895 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+   534.386120 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+   534.386128 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+   534.386133 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+   534.387814 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+   534.388095 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+   534.388260 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+   534.388395 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+   534.388402 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+   534.388416 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO

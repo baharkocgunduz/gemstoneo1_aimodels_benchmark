@@ -1,0 +1,26 @@
+[   0.0s] session açılıyor
+libtidl_onnxrt_EP loaded 0xaaaaead76f60 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 17, Total Nodes - 17 
+APP: Init ... !!!
+  3547.211431 s: MEM: Init ... !!!
+  3547.211532 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  3547.211782 s: MEM: Init ... Done !!!
+  3547.211826 s: IPC: Init ... !!!
+  3547.219343 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  3547.228084 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  3547.228486 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  3547.228563 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  3547.228593 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  3547.229599 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  3547.229897 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  3547.230120 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  3547.230304 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  3547.230347 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  3547.230387 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[   0.1s] session hazır
+
+Clean up and exit while handling signal 15
+Application did not close some rpmsg_char devices
