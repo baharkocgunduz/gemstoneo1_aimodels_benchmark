@@ -22,5 +22,18 @@ mkdir -p "$OUT"
 for ext in onnx prototxt; do
   wget -nc -P "$OUT" "$BASE/$NAME.$ext"
 done
-ls -lh "$OUT/$NAME".*
-sha256sum "$OUT/$NAME".*
+# Değerlendirme kopyası: TIDL, tespit eşiklerini derleme ayarlarından değil bu dosyadan okuyor
+# (2026-12-14'te görüldü: object_detection:* ayarları etkisiz kaldı, TI'ın 0,3 eşiği kullanıldı,
+# görüntü başına ~6 tespit). COCO mAP düşük eşik ister. TI'ın dosyasına dokunmadan eşikleri
+# değiştirilmiş bir kopya yazıyoruz: güven 0,01, NMS 0,65 (YOLOX resmi), top_k 500, keep_top_k 300.
+python3 - "$OUT/$NAME.prototxt" "$OUT/${NAME}_eval.prototxt" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+for key, val in [("confidence_threshold", "0.01"), ("nms_threshold", "0.65"),
+                 ("keep_top_k", "300"), (r"(?<!keep_)top_k", "500")]:
+    s, n = re.subn(rf"({key}\s*:\s*)[0-9.eE+-]+", rf"\g<1>{val}", s)
+    assert n >= 1, f"{key} prototxt içinde bulunamadı"
+open(sys.argv[2], "w").write(s)
+PY
+ls -lh "$OUT/$NAME"*
+sha256sum "$OUT/$NAME"*

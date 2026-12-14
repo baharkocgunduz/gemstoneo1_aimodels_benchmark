@@ -88,7 +88,10 @@ MODELS = {
         "postprocess": "ti_od",
         "tidl_extra": {
             "object_detection:meta_arch_type": 6,
-            "object_detection:meta_layers_names_list": "models/onnx/yolox_s_lite_640x640_20220221_model.prototxt",
+            # TIDL tespit eşiklerini bu dosyadan okuyor, aşağıdaki object_detection:* ayarları etkisiz kalıyor.
+            # TI'ın dosyasında eşik 0,3 (görüntü başına ~6 tespit, mAP düşük çıkar). _eval kopyasında eşik 0,01,
+            # NMS 0,65, top_k 500, keep_top_k 300 (get_ti_yolox_s_lite.sh üretiyor), 2026-12-14.
+            "object_detection:meta_layers_names_list": "models/onnx/yolox_s_lite_640x640_20220221_model_eval.prototxt",
             "advanced_options:output_feature_16bit_names_list": "1033, 711, 712, 713, 727, 728, 728, 743, 744, 745",
             # COCO mAP için düşük eşik (YOLOX resmi değerlendirmesi: NMS IoU 0.65)
             "object_detection:confidence_threshold": 0.01,
