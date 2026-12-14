@@ -1,3 +1,0 @@
-model,runtime,accelerator,input,mAP50_95,mAP50,mAP_small,mAP_medium,mAP_large,latency_mean_ms,latency_p50_ms,latency_p95_ms,fps,mem_load_mb,mem_peak_mb,rss_peak_mb,pre_ms,post_ms
-yolox_s_lite_board_int8,onnx,TIDL (C7x/MMA),640,37.3,56.6,22.4,40.9,53.7,42.6,41.7,47.3,23.5,171,220,354,12.2,2.6
-yolox_s_lite_pc_float_cpu,onnx,CPU,640,38.7,56.6,22.6,43.0,55.0,,,,,,,,,

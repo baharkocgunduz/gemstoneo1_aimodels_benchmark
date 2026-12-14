@@ -1,0 +1,9 @@
+model,runtime,accelerator,input,mAP50_95,mAP50,mAP_small,mAP_medium,mAP_large,latency_mean_ms,latency_p50_ms,latency_p95_ms,fps,mem_load_mb,mem_peak_mb,rss_peak_mb,pre_ms,post_ms
+yolox_s_lite_board_int8,onnx,TIDL (C7x/MMA),640,37.3,56.6,22.4,40.9,53.7,42.6,41.7,47.3,23.5,171,220,354,12.2,2.6
+yolox_s_lite_pc_float_cpu,onnx,CPU,640,38.7,56.6,22.6,43.0,55.0,,,,,,,,,
+yolox_nano_lite_board_int8,onnx,TIDL (C7x/MMA),416,23.0,39.5,9.9,,,13.5,,,74,,126,,,
+yolox_tiny_lite_board_int8,onnx,TIDL (C7x/MMA),416,29.0,46.4,13.6,,,16.6,,,60,,128,,,
+yolox_m_lite_board_int8,onnx,TIDL (C7x/MMA),640,42.9,61.9,25.4,,,86.6,,,11.6,,454,,,
+yolox_nano_lite_pc_float_cpu,onnx,CPU,416,25.9,,,,,,,,,,,,,
+yolox_tiny_lite_pc_float_cpu,onnx,CPU,416,31.1,,,,,,,,,,,,,
+yolox_m_lite_pc_float_cpu,onnx,CPU,640,45.4,,,,,,,,,,,,,
