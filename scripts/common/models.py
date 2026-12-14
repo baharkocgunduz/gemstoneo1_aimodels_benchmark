@@ -75,32 +75,45 @@ MODELS = {
         "postprocess": "ssd_tflite",
         "tidl_extra": SSD_DETECTION_THRESHOLDS,
     },
-    # TI'ın ReLU'lu YOLOX-s'i (od-8220). Resmi YOLO'lar C7x'te takıldığı için (journal/03a), 2026-12-14.
-    # Ayarlar TI'ın kendi model ayar dosyasından (yolox_s_lite_640x640_20220221_model_config.yaml):
-    #   ön işleme  : BGR, 0-255, sağ-alt köşeye 114 dolgulu letterbox -> bizim "yolox" ile aynı
-    #   son işleme : NMS modelin içinde (TIDL tespit katmanı, meta_arch_type 6), çıktı [N,5] kutu+skor ve [N] sınıf
-    #   16 bit     : TI'ın seçtiği birkaç çıkış katmanı 16 bit (doğruluk için TI'ın kendi tarifi)
-    "yolox_s_lite": {
-        "file": "models/onnx/yolox_s_lite_640x640_20220221_model.onnx",  # scripts/export/get_ti_yolox_s_lite.sh
+    # TI'ın ReLU'lu YOLOX-lite modelleri: aşağıdaki _ti_yolox_lite() ile tanımlanıyor (MODELS.update).
+}
+
+def _ti_yolox_lite(stem: str, size: int, bits16: str) -> dict:
+    """TI'ın ReLU'lu YOLOX-lite modelleri (edgeai-mmdet). Resmi YOLO'lar C7x'te takıldığı için (journal/03a), 2026-12-14.
+
+    Ayarlar TI'ın kendi benchmark ayarlarından (edgeai-benchmark/configs/detection.py, od-82xx):
+      ön işleme  : BGR, 0-255, sağ-alt köşeye 114 dolgulu letterbox -> bizim "yolox" ile aynı
+      son işleme : NMS modelin içinde (TIDL tespit katmanı, meta_arch_type 6), çıktı [N,5] kutu+skor ve [N] sınıf
+      16 bit     : TI'ın seçtiği birkaç çıkış katmanı 16 bit (TI'ın kendi tarifi)
+    Dosyaları scripts/export/get_ti_yolox_lite.sh indiriyor.
+    """
+    return {
+        "file": f"models/onnx/{stem}_model.onnx",
         "runtime": "onnx",
-        "input_size": 640,
+        "input_size": size,
         "preprocess": "yolox",
         "postprocess": "ti_od",
         "tidl_extra": {
             "object_detection:meta_arch_type": 6,
-            # TIDL tespit eşiklerini bu dosyadan okuyor, aşağıdaki object_detection:* ayarları etkisiz kalıyor.
-            # TI'ın dosyasında eşik 0,3 (görüntü başına ~6 tespit, mAP düşük çıkar). _eval kopyasında eşik 0,01,
-            # NMS 0,65, top_k 500, keep_top_k 300 (get_ti_yolox_s_lite.sh üretiyor), 2026-12-14.
-            "object_detection:meta_layers_names_list": "models/onnx/yolox_s_lite_640x640_20220221_model_eval.prototxt",
-            "advanced_options:output_feature_16bit_names_list": "1033, 711, 712, 713, 727, 728, 728, 743, 744, 745",
-            # COCO mAP için düşük eşik (YOLOX resmi değerlendirmesi: NMS IoU 0.65)
-            "object_detection:confidence_threshold": 0.01,
-            "object_detection:nms_threshold": 0.65,
-            "object_detection:top_k": 500,
-            "object_detection:keep_top_k": 300,
+            # TIDL tespit eşiklerini bu dosyadan okuyor; object_detection:confidence_threshold gibi derleme
+            # ayarları etkisiz kalıyor. TI'ın dosyasında eşik 0,3 (görüntü başına ~6 tespit, mAP düşük çıkar).
+            # _eval kopyasında eşik 0,01, NMS 0,65 (YOLOX resmi), top_k 500, keep_top_k 300. 2026-12-14.
+            "object_detection:meta_layers_names_list": f"models/onnx/{stem}_model_eval.prototxt",
+            "advanced_options:output_feature_16bit_names_list": bits16,
         },
-    },
-}
+    }
+
+
+_YOLOX_BITS16 = "1033, 711, 712, 713, 727, 728, 728, 743, 744, 745"
+MODELS.update({
+    "yolox_nano_lite": _ti_yolox_lite("yolox_nano_lite_416x416_20220214", 416,
+                                      "1033, 711, 712, 713, 727, 728, 729, 743, 744, 745"),   # od-8200, TI ref 24,8
+    "yolox_tiny_lite": _ti_yolox_lite("yolox_tiny_lite_416x416_20220217", 416, _YOLOX_BITS16),  # od-8210, TI ref 30,5
+    "yolox_s_lite": _ti_yolox_lite("yolox_s_lite_640x640_20220221", 640, _YOLOX_BITS16),        # od-8220, TI ref 38,3
+    "yolox_m_lite": _ti_yolox_lite("yolox_m_lite_640x640_20220228", 640,
+                                   "1256, 934, 935, 936, 950, 951, 952, 966, 967, 968"),     # od-8230, TI ref 44,4
+})
+
 
 # Derlenmiş modellerin (TIDL artifacts) konacağı yer
 ARTIFACTS_DIR = "models/artifacts"

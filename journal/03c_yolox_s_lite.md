@@ -8,7 +8,7 @@
 - **Ne:** TI'ın edgeai-modelzoo'daki `yolox_s_lite_640x640_20220221` modeli (kimlik od-8220). TI'ın referans doğruluğu 38,3 mAP (COCO val2017, 5000 görüntü).
 - **Resmi YOLOX-s'ten farkı:** TI, SiLU yerine ReLU kullanıyor ve modeli bu değişiklikle kendisi yeniden eğitmiş. Bizi takılmaya götüren aktivasyon bu modelde yok.
 - **Ek eğitim:** Yok, TI'ın yayınladığı ağırlıklar olduğu gibi kullanıldı.
-- **İndirme:** `scripts/export/get_ti_yolox_s_lite.sh`. Bu script hem model dosyasını hem TIDL'in tespit katmanı tanımını (`.prototxt`) indiriyor.
+- **İndirme:** `scripts/export/get_ti_yolox_lite.sh s`. Bu script hem model dosyasını hem TIDL'in tespit katmanı tanımını (`.prototxt`) indiriyor.
 
 ## 2. Derleme
 
