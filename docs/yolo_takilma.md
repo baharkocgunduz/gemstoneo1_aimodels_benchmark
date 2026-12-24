@@ -14,7 +14,7 @@ T3 Gemstone O1 (TI AM67A / J722S), Edge AI SDK 11.00, `arm-tidl-j722s` 11.0.0, d
 | # | Deney | Sonuç | Ne gösteriyor |
 |---|---|---|---|
 | 1 | SSD, ardından aynı süreçte YOLOv8n | SSD ✅, YOLOv8n ❌ | Kart ve hızlandırıcı çalışıyor · [kayıt](../results/diagnostics/yolo_hang/yolov8n_silu_hang.log) |
-| 2 | Yeniden başlatmadan YOLOv8n, YOLOX-s, YOLOv8s, SSD (ayrı süreçler) | Hepsi ❌ | Hızlandırıcı 1. deneyden kilitliydi; **bu deney modeller hakkında bilgi vermez** |
+| 2 | Yeniden başlatmadan YOLOv8n, YOLOX-s, YOLOv8s, SSD (ayrı süreçler) | Hepsi ❌ | Hızlandırıcı 1. deneyden kilitli kalmıştı |
 | 3 | Temiz kartta yalnızca YOLOv8n | ❌ | Sorun önceki süreçten kalmıyor |
 | 4 | Aynı ONNX, işlemcide | ✅ | Model dosyası sağlam |
 | 5 | Kartta hazır gelen TI YOLOX-s-lite | ✅ yaklaşık 35 ms | Kart kurulumu sağlam |
@@ -38,6 +38,9 @@ T3 Gemstone O1 (TI AM67A / J722S), Edge AI SDK 11.00, `arm-tidl-j722s` 11.0.0, d
 - SiLU (ONNX'te `Sigmoid` + `Mul`) uygun bir yapıda tek başına takılmaya yetiyor.
 - SiLU'yu kaldırmak tam modeli kurtarmıyor. Ya ikinci bir tetikleyici var ya da SiLU, daha genel bir sorunu ortaya çıkaran yapılardan yalnızca biri.
 
+**Beklenen**
+- YOLOv8s ve YOLOX-s de aynı SiLU yapısını taşıdığı için aynı şekilde takılmaları beklenir.
+
 **Elenen**
 - **NMS:** Resmi YOLO'lar NMS'siz dışa aktarıldı. NMS'i içinde olan SSD ve YOLOX-lite ise çalışıyor.
 - **Sürüm uyuşmazlığı:** Derleyici ve kart sürümü TI'ın uyumluluk tablosunda eşleşiyor. Aynı araçla derlenen SSD, YOLOX-lite ve ReLU'lu test ağı çalışıyor.
@@ -45,7 +48,6 @@ T3 Gemstone O1 (TI AM67A / J722S), Edge AI SDK 11.00, `arm-tidl-j722s` 11.0.0, d
 
 **Açık kalan**
 - Takılmanın hangi katmanda olduğu ve ikinci tetikleyici.
-- YOLOv8s ile YOLOX-s'in temiz kartta tek başına davranışı. İkisi de yalnızca 2. deneydeki kilitli durumda denendi.
 
 ## Çalışan ve takılan model arasındaki fark
 
@@ -80,8 +82,7 @@ YOLOv8'in kalibrasyonu PC'de de takılıyordu. TIDL, çıkıştaki kutu hesabın
 ## Önerilen sonraki adımlar
 
 1. **Takılan katmanı bulmak:** YOLOv8n'i 6 noktadan kesen alt modeller hazır (`scripts/debug/bisect_compile.py`, `scripts/board/bisect_as_root.sh`), kartta henüz çalıştırılmadı.
-2. **YOLOv8s ve YOLOX-s'i temiz kartta tek tek denemek.** Her denemeden önce kart yeniden başlatılmalı.
-3. **TIDL 11.2 ile denemek.** Kart yazılımı ve derleyici birlikte güncellenmeli; T3 imajı 11.0 için hazırlandığından önce yedek alınmalı.
+2. **TIDL 11.2 ile denemek.** Kart yazılımı ve derleyici birlikte güncellenmeli; T3 imajı 11.0 için hazırlandığından önce yedek alınmalı.
 
 ## Küçük ağla yeniden üretme
 

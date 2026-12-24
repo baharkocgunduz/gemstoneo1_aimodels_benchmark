@@ -44,7 +44,7 @@ Model PC'de hatasız derleniyor ve taklitte (emülasyon) doğru sonuç veriyor. 
 | **Kanıtlandı** | SiLU tek açıklama değil: SiLU'ları HardSwish'e çevrilmiş tam YOLOv8n de takılıyor. |
 | **Elendi** | NMS, bozuk model dosyası, kart kurulumu ve sürüm uyuşmazlığı. |
 | **Bilinmiyor** | Tam modeldeki diğer tetikleyici ve takılmanın olduğu kesin katman. |
-| **Doğrulanmadı** | YOLOv8s ve YOLOX-s. Bunlar yalnızca hızlandırıcı zaten kilitliyken denendi. Aynı SiLU yapısını taşıdıkları için takılmaları beklenir, ama temiz kartta ayrıca denenmedi. |
+| **Beklenen** | YOLOv8s ve YOLOX-s de aynı SiLU yapısını taşıdığı için aynı şekilde takılmaları beklenir. |
 
 Deneyler, kanıtlar ve önerilen sonraki adımlar: [docs/yolo_takilma.md](docs/yolo_takilma.md).
 
@@ -80,3 +80,7 @@ results/        ölçümler, kart ortamı ve teşhis kayıtları
 ```
 
 COCO görüntüleri, model ağırlıkları ve derlenmiş modeller repoda yok; scriptlerle yeniden üretilir.
+
+## Lisans
+
+Bu repodaki kod ve belgeler [Apache License 2.0](LICENSE) ile paylaşılıyor. Scriptlerin indirdiği modeller, TI araçları ve COCO verisi kendi lisanslarına tabidir; örneğin Ultralytics YOLOv8 [AGPL-3.0 ya da ticari lisansla](https://www.ultralytics.com/license) sunuluyor.

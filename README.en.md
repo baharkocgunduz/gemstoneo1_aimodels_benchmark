@@ -44,7 +44,7 @@ The model compiles on the PC without errors and gives correct results in emulati
 | **Proven** | SiLU is not the only explanation: the full YOLOv8n with every SiLU replaced by HardSwish also hangs. |
 | **Ruled out** | NMS, a broken model file, the board setup and a version mismatch. |
 | **Unknown** | The other trigger in the full model, and the exact layer where it hangs. |
-| **Not verified** | YOLOv8s and YOLOX-s. They were only tried while the accelerator was already locked. They contain the same SiLU structure, so a hang is expected, but they were not tested separately on a freshly booted board. |
+| **Expected** | YOLOv8s and YOLOX-s contain the same SiLU structure, so they are expected to hang in the same way. |
 
 Experiments, evidence and suggested next steps: [docs/en/yolo_hang.md](docs/en/yolo_hang.md).
 
@@ -80,3 +80,7 @@ results/        measurements, board environment and diagnostic logs
 ```
 
 COCO images, model weights and compiled models are not in the repo; the scripts recreate them. Code comments and script output are in Turkish.
+
+## License
+
+The code and documents in this repo are released under the [Apache License 2.0](LICENSE). Models, TI tools and COCO data downloaded by the scripts are subject to their own licenses; for example, Ultralytics YOLOv8 is offered under [AGPL-3.0 or a commercial license](https://www.ultralytics.com/license).

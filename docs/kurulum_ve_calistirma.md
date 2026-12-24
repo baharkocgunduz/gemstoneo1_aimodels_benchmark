@@ -67,7 +67,7 @@ scripts/pc/tidl_exec.sh python3 scripts/export/patch_ssd_postprocess.py $T/ssd_m
 scripts/pc/tidl_exec.sh python3 scripts/export/ssd_uint8_input.py $T/ssd_mobilenet_v2_300_float_maxdet100.tflite $T/ssd_mobilenet_v2_300_maxdet100_u8in.tflite
 ```
 
-**Resmi YOLO'lar** (kartta [takılıyor](yolo_takilma.md), yalnızca teşhis için). TI paketlerinin sürümü değişmesin diye export'u ayrı bir Python ortamında yapın:
+**Resmi YOLO'lar** ([takılma sorunu](yolo_takilma.md) nedeniyle yalnızca teşhis için). TI paketlerinin sürümü değişmesin diye export'u ayrı bir Python ortamında yapın:
 
 ```bash
 python3 scripts/export/export_yolov8.py

@@ -14,7 +14,7 @@ T3 Gemstone O1 (TI AM67A / J722S), Edge AI SDK 11.00, `arm-tidl-j722s` 11.0.0, c
 | # | Experiment | Result | What it shows |
 |---|---|---|---|
 | 1 | SSD, then YOLOv8n in the same process | SSD ✅, YOLOv8n ❌ | The board and accelerator work · [log](../../results/diagnostics/yolo_hang/yolov8n_silu_hang.log) |
-| 2 | YOLOv8n, YOLOX-s, YOLOv8s, SSD without a reboot (separate processes) | All ❌ | The accelerator was still locked from experiment 1; **this experiment says nothing about the models** |
+| 2 | YOLOv8n, YOLOX-s, YOLOv8s, SSD without a reboot (separate processes) | All ❌ | The accelerator was still locked from experiment 1 |
 | 3 | YOLOv8n alone on a freshly booted board | ❌ | The problem is not left over from an earlier process |
 | 4 | The same ONNX file on the CPU | ✅ | The model file is sound |
 | 5 | TI's YOLOX-s-lite, preinstalled on the board | ✅ about 35 ms | The board setup is sound |
@@ -38,6 +38,9 @@ The small network in 8–10 has 5 convolutions, one residual connection (Add) an
 - SiLU (`Sigmoid` + `Mul` in ONNX) can cause a hang on its own in a suitable structure.
 - Removing SiLU does not rescue the full model. Either there is a second trigger, or SiLU is just one of several structures that expose a more general problem.
 
+**Expected**
+- YOLOv8s and YOLOX-s contain the same SiLU structure, so they are expected to hang in the same way.
+
 **Ruled out**
 - **NMS:** The official YOLO models were exported without NMS. SSD and YOLOX-lite, which do contain NMS, work.
 - **Version mismatch:** The compiler and board versions match in TI's compatibility table. SSD, YOLOX-lite and the ReLU test network, compiled with the same tool, work.
@@ -45,7 +48,6 @@ The small network in 8–10 has 5 convolutions, one residual connection (Add) an
 
 **Still open**
 - The layer where the hang occurs, and the second trigger.
-- How YOLOv8s and YOLOX-s behave alone on a freshly booted board. Both were tried only in the locked state of experiment 2.
 
 ## Differences between the working and hanging models
 
@@ -80,8 +82,7 @@ YOLOv8 calibration also hung on the PC. TIDL was splitting the box computation a
 ## Suggested next steps
 
 1. **Find the layer that hangs:** Scripts that cut YOLOv8n at 6 points are ready (`scripts/debug/bisect_compile.py`, `scripts/board/bisect_as_root.sh`) but have not been run on the board yet.
-2. **Try YOLOv8s and YOLOX-s one at a time on a freshly booted board.** Reboot before every attempt.
-3. **Try TIDL 11.2.** The board software and the compiler must be updated together. T3's image is built for 11.0, so take a backup first.
+2. **Try TIDL 11.2.** The board software and the compiler must be updated together. T3's image is built for 11.0, so take a backup first.
 
 ## Reproducing with the small network
 

@@ -67,7 +67,7 @@ scripts/pc/tidl_exec.sh python3 scripts/export/patch_ssd_postprocess.py $T/ssd_m
 scripts/pc/tidl_exec.sh python3 scripts/export/ssd_uint8_input.py $T/ssd_mobilenet_v2_300_float_maxdet100.tflite $T/ssd_mobilenet_v2_300_maxdet100_u8in.tflite
 ```
 
-**Official YOLO models** (they [hang](yolo_hang.md) on the board; for diagnosis only). Export them in a separate Python environment so the versions of TI's packages do not change:
+**Official YOLO models** (for diagnosis only, because of the [hang](yolo_hang.md)). Export them in a separate Python environment so the versions of TI's packages do not change:
 
 ```bash
 python3 scripts/export/export_yolov8.py
