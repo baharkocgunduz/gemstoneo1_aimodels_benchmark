@@ -1,3 +1,5 @@
+**Türkçe** | [English](en/ssd_accuracy.md)
+
 # SSD-MobileNetV2: INT8 doğruluğu 1,9'dan 28,3 mAP'e
 
 İlk derleme kartta hızlı çalıştı ama neredeyse hiçbir şeyi doğru bulmadı. Üç değişiklikle doğruluk float seviyesine (29,0) yaklaştı.

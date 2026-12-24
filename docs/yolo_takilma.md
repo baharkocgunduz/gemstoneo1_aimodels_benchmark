@@ -1,3 +1,5 @@
+**Türkçe** | [English](en/yolo_hang.md)
+
 # YOLO modelleri kartta neden takılıyor?
 
 T3 Gemstone O1 (TI AM67A / J722S), Edge AI SDK 11.00, `arm-tidl-j722s` 11.0.0, derleyici `edgeai-tidl-tools` `11_00_06_00`, INT8.

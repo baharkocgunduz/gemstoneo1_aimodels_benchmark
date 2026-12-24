@@ -1,3 +1,5 @@
+**Türkçe** | [English](en/setup_and_run.md)
+
 # Kurulum ve çalıştırma
 
 Akış: PC'de modeli hazırla ve derle → karta kopyala → kartta ölç → PC'de mAP hesapla.

@@ -1,3 +1,5 @@
+**Türkçe** | [English](README.en.md)
+
 # T3 Gemstone O1 · Nesne Tespit Modelleri Benchmark'ı
 
 Nesne tespit modellerinin **T3 Gemstone O1** (TI AM67A) kartının C7x/MMA hızlandırıcısındaki doğruluk ve hız karşılaştırması. Bütün modeller TIDL ile INT8 olarak derlendi, ek eğitim yapılmadı ve hepsi aynı 1000 COCO val2017 görüntüsünde ölçüldü.
