@@ -2,3 +2,6 @@
 relu_net OK   [ 0.3s] run 2: 10.8 ms
 silu_net HANG (60 sn'de bitmedi) -> durduruldu
 === bitti 18:25:52
+=== silu testi başladı 17:26:16, açık kalma: up 0 minutes
+hswish_net OK   [ 0.5s] run 2: 10.9 ms
+=== bitti 17:26:19

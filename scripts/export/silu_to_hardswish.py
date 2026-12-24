@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """ONNX modelindeki SiLU'ları (Sigmoid(x) -> Mul(x, Sigmoid(x))) tek bir HardSwish(x) düğümüne çevirir.
 
-Neden: Gemstone O1'in C7x firmware'i (TIDL 11.0) SiLU içeren ağlarda normal modda takılıyor
-(2026-12-13 karar testi: relu_net OK, silu_net HANG). HardSwish, TIDL'in tek katman olarak desteklediği
+Neden: Gemstone O1'de (TIDL 11.0) SiLU'lu küçük test ağı takıldı, ReLU ve HardSwish'li eşleri çalıştı.
+DİKKAT: Bu dönüşüm tam YOLOv8n'deki takılmayı çözmedi (docs/yolo_takilma.md). HardSwish, TIDL'in tek katman olarak desteklediği
 (TIDL_HardSwishLayer) ve SiLU'ya en yakın aktivasyon: x * clip(x + 3, 0, 6) / 6.
 Ağırlıklar değişmez; aktivasyon değiştiği için doğruluk (mAP) biraz düşer, bu yüzden ayrı ölçülür.
 

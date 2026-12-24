@@ -2,7 +2,7 @@
 
 TI'ın kendi örneğindeki (examples/osrt_python, input_optimization=True) yöntemle aynı:
 osrt_model_tools.tflite_tools.tidlTfliteModelOptimize. Float girişle TIDL INT8 doğruluğu
-çöküyordu (kartta mAP 3,2 -> 15,9; asimetrik nicemlemeyle 28,3, float 29,0), 2026-12-14.
+çöküyordu (kartta mAP 3,2 -> 15,9; asimetrik nicemlemeyle 28,3, float 29,0).
 Kullanım (container içinde, osrt-model-tools PYTHONPATH'te):
   python3 scripts/export/ssd_uint8_input.py models/tflite/ssd_mobilenet_v2_300_float_maxdet100.tflite \
       models/tflite/ssd_mobilenet_v2_300_maxdet100_u8in.tflite

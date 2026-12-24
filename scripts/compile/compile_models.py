@@ -96,7 +96,7 @@ def main() -> None:
     p.add_argument("--models", nargs="+", default=list(MODELS))
     p.add_argument("--calib-list", default="data/splits/calib_100.txt")
     p.add_argument("--img-dir", default="datasets/coco/val2017")
-    p.add_argument("--n-calib", type=int, default=50)   # 50 görüntü x 2 tur: 2026-12-12 kararı (100x5 PC taklidinde saatler sürüyordu)
+    p.add_argument("--n-calib", type=int, default=50)   # 100 görüntü x 5 tur PC taklidinde saatler sürüyor
     p.add_argument("--iters", type=int, default=2)
     p.add_argument("--tensor-bits", type=int, choices=(8, 16, 32), default=8)
     p.add_argument("--scale-type", type=int, default=None,

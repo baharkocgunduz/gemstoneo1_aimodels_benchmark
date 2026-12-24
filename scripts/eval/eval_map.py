@@ -5,7 +5,7 @@ Kullanım:
   pip install pycocotools
   python3 scripts/eval/eval_map.py --ann data/splits/instances_val2017_bench1000.json
 
-Çıktı: results/summary.csv ve results/summary.json
+Çıktı: results/summary.csv
 """
 import argparse
 import contextlib
@@ -62,7 +62,6 @@ def main() -> None:
     with open(out / "summary.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader(); w.writerows(rows)
-    (out / "summary.json").write_text(json.dumps(rows, indent=2))
     print(f"\n{len(rows)} model -> {out/'summary.csv'}")
 
 

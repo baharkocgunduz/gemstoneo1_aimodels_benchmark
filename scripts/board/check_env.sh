@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gemstone O1 kartında çalıştırılır. Kartın yapay zeka için hazır olup olmadığını
-# ve hangi sürümleri içerdiğini raporlar. Çıktıyı olduğu gibi journal'a ekleyeceğiz.
+# ve hangi sürümleri içerdiğini raporlar. Örnek çıktı: results/board_env.txt
 #
 # Kullanım (kartta):  bash check_env.sh 2>&1 | tee board_env.txt
 

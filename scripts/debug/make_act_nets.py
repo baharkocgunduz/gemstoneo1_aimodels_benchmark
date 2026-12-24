@@ -40,7 +40,7 @@ def build(act: str, seed: int = 0) -> onnx.ModelProto:
         feats.append(x)
     nodes.append(helper.make_node("Add", [feats[2], feats[4]], ["res"]))
     # Çıkışta aktivasyonsuz bir Conv: PC'deki TIDL derlemesi, ağın son katmanı aktivasyonlu Conv
-    # (Conv+Relu ya da Conv+Sigmoid birleşimi) olunca takılıyor (2026-12-13 denemeleri, scripts/debug/try_tiny.py)
+    # (Conv+Relu ya da Conv+Sigmoid birleşimi) olunca takılıyor
     wo = (rng.standard_normal((64, 64, 3, 3)) * np.sqrt(2.0 / (64 * 9))).astype(np.float32)
     inits += [numpy_helper.from_array(wo, "wout"), numpy_helper.from_array(np.zeros(64, np.float32), "bout")]
     nodes.append(helper.make_node("Conv", ["res", "wout", "bout"], ["output"], kernel_shape=[3, 3],

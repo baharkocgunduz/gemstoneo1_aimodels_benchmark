@@ -10,7 +10,7 @@ Derleme scripti bunları "deny_list:layer_name" TIDL ayarı olarak geçirir.
 
 # YOLOv8 çıkışındaki kutu koordinatı hesabı (dist2bbox) ve sınıf Sigmoid'i.
 # TIDL bunları iki küçük ayrı alt grafik yapınca kalibrasyon sonsuza kadar takılıyor
-# (2 görüntü x 1 turla bile 30 dk'da ilerlemedi, 2026-12-12). CPU'da bırakınca hızlandırıcıya
+# (2 görüntü x 1 turla bile 30 dk'da ilerlemedi). CPU'da bırakınca hızlandırıcıya
 # tek alt grafik gidiyor. Bunlar 8400 kutu üzerinde basit toplama/çıkarma, ARM'da maliyeti küçük.
 YOLOV8_DECODE_DENY = ",".join(f"/model.22/{n}" for n in [
     "Slice", "Slice_1", "Sub", "Add_1", "Add_2", "Div_1", "Sub_1",
@@ -19,7 +19,7 @@ YOLOV8_DECODE_DENY = ",".join(f"/model.22/{n}" for n in [
 
 # SSD'nin NMS'i modelin içinde (TFLite_Detection_PostProcess) ve TIDL onu kendi tespit katmanına
 # çeviriyor. Resmi dosyada max_detections=10 ve skor eşiği 0.3: kartta 1000 görüntüde toplam 781
-# tespit çıktı, bu mAP'i düşük gösterir (2026-12-12). COCO değerlendirmesi düşük skorlu tespitleri
+# tespit çıktı, bu mAP'i düşük gösterir. COCO değerlendirmesi düşük skorlu tespitleri
 # de ister. Tespit sayısı sınırı modelin içinden okunduğu için model dosyası
 # patch_ssd_postprocess.py ile 100 tespit / 0.01 eşiğe ayarlandı; aşağıdaki TIDL ayarları da
 # TI edgeai-benchmark'taki değerlendirme ayarlarıyla aynı.
@@ -32,7 +32,7 @@ SSD_DETECTION_THRESHOLDS = {
 
 MODELS = {
     "yolov8n": {
-        "file": "models/onnx/yolov8n_640_hswish.onnx",  # SiLU -> HardSwish (scripts/export/silu_to_hardswish.py), bkz. journal/03a_silu_takilma_hatasi.md
+        "file": "models/onnx/yolov8n_640_hswish.onnx",  # SiLU -> HardSwish (scripts/export/silu_to_hardswish.py), kartta yine de takılıyor, bkz. docs/yolo_takilma.md
         "runtime": "onnx",
         "input_size": 640,
         "preprocess": "yolov8",
@@ -56,30 +56,21 @@ MODELS = {
     },
     "ssd_mobilenetv2": {
         # patch_ssd_postprocess.py (100 tespit) + TI tidlTfliteModelOptimize (uint8 giriş, (x-127.5)/127.5 modelin içinde).
-        # Float girişle INT8 doğruluk çöküyordu (50 görüntüde mAP 5,7 -> 22,0), 2026-12-14. Eski: artifacts_old/ssd_floatin_maxdet100
+        # Float girişle INT8 doğruluk çöküyordu (50 görüntüde mAP 5,7 -> 22,0).
         "file": "models/tflite/ssd_mobilenet_v2_300_maxdet100_u8in.tflite",
         "runtime": "tflite",
         "input_size": 300,
         "preprocess": "ssd_tflite_u8",
         "postprocess": "ssd_tflite",
-        # Asimetrik nicemleme (TI'ın AM67A önerisi, edgeai-tidl-tools nicemleme belgesi; bkz. journal/03b). Simetrikte ilk
+        # Asimetrik nicemleme (TI'ın AM67A önerisi, edgeai-tidl-tools nicemleme belgesi; bkz. docs/ssd_dogruluk.md). Simetrikte ilk
         # depthwise bloklarda katman korelasyonu 0,63'e düşüyordu; 50 görüntüde mAP 24,1 -> 35,1 (float 34,3).
         "tidl_extra": {**SSD_DETECTION_THRESHOLDS, "advanced_options:quantization_scale_type": 4},
-    },
-    # Doğruluk teşhisi denemesi (2026-12-14): TI örneğindeki gibi uint8 giriş, ön işleme modelin içinde
-    "ssd_mobilenetv2_u8in": {
-        "file": "models/tflite/ssd_mobilenet_v2_300_maxdet100_u8in.tflite",  # tidlTfliteModelOptimize ile
-        "runtime": "tflite",
-        "input_size": 300,
-        "preprocess": "ssd_tflite_u8",
-        "postprocess": "ssd_tflite",
-        "tidl_extra": SSD_DETECTION_THRESHOLDS,
     },
     # TI'ın ReLU'lu YOLOX-lite modelleri: aşağıdaki _ti_yolox_lite() ile tanımlanıyor (MODELS.update).
 }
 
 def _ti_yolox_lite(stem: str, size: int, bits16: str) -> dict:
-    """TI'ın ReLU'lu YOLOX-lite modelleri (edgeai-mmdet). Resmi YOLO'lar C7x'te takıldığı için (journal/03a), 2026-12-14.
+    """TI'ın ReLU'lu YOLOX-lite modelleri (edgeai-mmdet). SiLU'lu resmi YOLO'lar yerine ölçüldü (docs/yolo_takilma.md).
 
     Ayarlar TI'ın kendi benchmark ayarlarından (edgeai-benchmark/configs/detection.py, od-82xx):
       ön işleme  : BGR, 0-255, sağ-alt köşeye 114 dolgulu letterbox -> bizim "yolox" ile aynı
@@ -97,7 +88,7 @@ def _ti_yolox_lite(stem: str, size: int, bits16: str) -> dict:
             "object_detection:meta_arch_type": 6,
             # TIDL tespit eşiklerini bu dosyadan okuyor; object_detection:confidence_threshold gibi derleme
             # ayarları etkisiz kalıyor. TI'ın dosyasında eşik 0,3 (görüntü başına ~6 tespit, mAP düşük çıkar).
-            # _eval kopyasında eşik 0,01, NMS 0,65 (YOLOX resmi), top_k 500, keep_top_k 300. 2026-12-14.
+            # _eval kopyasında eşik 0,01, NMS 0,65 (YOLOX resmi), top_k 500, keep_top_k 300.
             "object_detection:meta_layers_names_list": f"models/onnx/{stem}_model_eval.prototxt",
             "advanced_options:output_feature_16bit_names_list": bits16,
         },
@@ -114,6 +105,10 @@ MODELS.update({
                                    "1256, 934, 935, 936, 950, 951, 952, 966, 967, 968"),     # od-8230, TI ref 44,4
 })
 
+
+# Kartta 1000 görüntüyü tamamlayan modeller. run_benchmark.py varsayılan olarak bunları çalıştırır;
+# YOLOv8n/s ve YOLOX-s hızlandırıcıyı kilitleyebildiği için sadece --models ile açıkça istenince çalışır.
+BOARD_MODELS = ["ssd_mobilenetv2", "yolox_nano_lite", "yolox_tiny_lite", "yolox_s_lite", "yolox_m_lite"]
 
 # Derlenmiş modellerin (TIDL artifacts) konacağı yer
 ARTIFACTS_DIR = "models/artifacts"

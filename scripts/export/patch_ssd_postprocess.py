@@ -3,7 +3,7 @@
 
 Resmi TFLite dosyasında max_detections=10 ve nms_score_threshold=0.3. Bu ayarlar görüntü başına
 en fazla 10 tespit ve skoru 0.3'ün altındakileri atıyor; mAP ölçümü düşük çıkıyor (kartta 1000
-görüntüde toplam 781 tespit, 2026-12-12). TIDL bu katmanı kendi tespit katmanına çevirirken
+görüntüde toplam 781 tespit). TIDL bu katmanı kendi tespit katmanına çevirirken
 tespit sayısı sınırını bu değerden alıyor, derleme seçenekleri tek başına yetmiyor.
 
 Ayarlar katmanın "custom options" alanında (flexbuffer). Değerler sabit 4 bayt genişlikte,

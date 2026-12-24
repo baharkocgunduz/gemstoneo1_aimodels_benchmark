@@ -5,7 +5,7 @@ Kartta, root olarak ve Edge AI ortamı yüklüyken çalıştırılır:
     sudo su
     source /opt/t3-edgeai-env
     cd ~/bench
-    python3 scripts/board/run_benchmark.py --models yolov8n yolov8s yolox_s ssd_mobilenetv2
+    python3 scripts/board/run_benchmark.py --models ssd_mobilenetv2 yolox_tiny_lite
 
 Ne ölçülür:
   * Gecikme (sadece model): sadece sess.run()/invoke() çağrısının süresi. Görüntü okuma,
@@ -34,7 +34,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.models import ARTIFACTS_DIR, MODELS  # noqa: E402
+from common.models import ARTIFACTS_DIR, BOARD_MODELS, MODELS  # noqa: E402
 from common.postprocess import POSTPROCESS  # noqa: E402
 from common.preprocess import PREPROCESS  # noqa: E402
 
@@ -186,7 +186,7 @@ def bench_model(name, images, img_dir, out_dir, warmup, cpu_only, artifacts_root
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--models", nargs="+", default=list(MODELS))
+    p.add_argument("--models", nargs="+", choices=list(MODELS), default=BOARD_MODELS)
     p.add_argument("--artifacts-root", default=ARTIFACTS_DIR, help="Deneme derlemeleri için ayrı artifacts klasörü")
     p.add_argument("--ann", default="data/splits/instances_val2017_bench1000.json",
                    help="görüntü id'lerini almak için (sadece images bölümü okunur)")

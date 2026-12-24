@@ -134,7 +134,7 @@ def ti_od(outputs, meta, image_id, conf=0.001):
     """
     arrs = [np.asarray(o) for o in outputs]
     # Kutu dizisi en az 2 boyutlu ve son boyutu 5. Tam 5 tespit çıkan görüntüde sınıf dizisi de [.., 5]
-    # olabildiği için sadece son boyuta bakmak yetmiyor (2026-12-14'te float koşuda bu yüzden çöktü).
+    # olabildiği için sadece son boyuta bakmak yetmiyor.
     i = next(k for k, a in enumerate(arrs) if a.ndim >= 2 and a.shape[-1] == 5 and a.size % 5 == 0
              and any(b.size * 5 == a.size for j, b in enumerate(arrs) if j != k))
     dets = arrs[i].reshape(-1, 5)

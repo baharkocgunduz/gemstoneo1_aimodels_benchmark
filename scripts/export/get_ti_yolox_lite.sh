@@ -2,7 +2,7 @@
 # TI'ın YOLOX-lite modellerini (COCO) TI model zoo'dan indirir. Ek eğitim yok.
 #   nano 416 (od-8200), tiny 416 (od-8210), s 640 (od-8220), m 640 (od-8230)
 #
-# Neden: Resmi YOLOv8/YOLOX modelleri bu kartta (SDK 11.0) C7x'te takılıyor (journal/03a).
+# Neden: SiLU içeren resmi YOLO modelleri bu kartta (SDK 11.0) çalıştırılamadı (docs/yolo_takilma.md).
 # TI'ın "lite" sürümünde SiLU yerine ReLU var ve TI modeli bu değişiklikle kendisi eğitmiş.
 # Kartta hazır gelen modeller arasında da var ve çalışıyor.
 #   Kaynak ayarlar: edgeai-tensorlab/edgeai-benchmark/configs/detection.py
@@ -29,7 +29,7 @@ for ext in onnx prototxt; do
   wget -nc -P "$OUT" "$BASE/$NAME.$ext"
 done
 # Değerlendirme kopyası: TIDL, tespit eşiklerini derleme ayarlarından değil bu dosyadan okuyor
-# (2026-12-14'te görüldü: object_detection:* ayarları etkisiz kaldı, TI'ın 0,3 eşiği kullanıldı,
+# (object_detection:* derleme ayarları etkisiz kalıyor, TI'ın 0,3 eşiği kullanıldı,
 # görüntü başına ~6 tespit). COCO mAP düşük eşik ister. TI'ın dosyasına dokunmadan eşikleri
 # değiştirilmiş bir kopya yazıyoruz: güven 0,01, NMS 0,65 (YOLOX resmi), top_k 500, keep_top_k 300.
 python3 - "$OUT/$NAME.prototxt" "$OUT/${NAME}_eval.prototxt" <<'PY'

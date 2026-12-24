@@ -4,7 +4,7 @@
 #
 # Kullanım: WORK=third_party bash scripts/export/export_yolox_s.sh [çıktı_klasörü]
 #
-# Yeni sürümlerle uyum için yapılan düzeltmeler (2026-12-11, journal/02):
+# Yeni sürümlerle uyum için yapılan düzeltmeler:
 #  1) `pip install -e .` yerine PYTHONPATH kullanılıyor. Yeni setuptools kurulumu izole bir
 #     ortamda yapıyor, orada torch görünmediği için "torch is required" hatası çıkıyordu.
 #  2) torch 2.14'te kaldırılan torch.onnx._export, YOLOX koduna dokunmadan

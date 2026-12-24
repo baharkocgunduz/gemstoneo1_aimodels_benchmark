@@ -1,3 +1,0 @@
-=== silu testi başladı 17:26:16, açık kalma: up 0 minutes
-hswish_net OK   [ 0.5s] run 2: 10.9 ms
-=== bitti 17:26:19
